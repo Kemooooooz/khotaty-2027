@@ -548,7 +548,7 @@
       <div class="save-actions">
         <button type="button" class="btn" id="download-json">تنزيل ملف خطتي</button>
         <button type="button" class="btn teal" id="import-btn">استيراد خطتي</button>
-        <input type="file" id="import-file" accept=".json,application/json" hidden>
+        <input type="file" id="import-file" accept=".html,.json,text/html,application/json" hidden>
         <button type="button" class="btn secondary" id="download-image">ملخصي كصورة 🖼️</button>
         <button type="button" class="btn secondary" id="share-wa">شارك على واتساب 💬</button>
         <button type="button" class="btn secondary" id="download-txt">تنزيل ملخص نصي</button>
@@ -1842,9 +1842,122 @@
     close.addEventListener("click", function(){ bar.hidden = true; handoffFile = null; });
   })();
 
+  function esc(t){
+    return String(t == null ? "" : t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function planHtml(data){
+    var f = data.fields || {}, lines = [];
+    var name = (f.name || "").trim();
+    var goals = (data.goals || []).filter(function(g){ return (g.title || "").trim(); });
+    var dreams = (function(){
+      var out = [];
+      (data.dreamBoard || []).forEach(function(d){
+        if(d && (d.src || (d.text || "").trim() || (d.caption || "").trim())) out.push(d);
+      });
+      var darea = (data.dreams && data.dreams.areas) || {};
+      var dorder = (data.dreams && Array.isArray(data.dreams.order)) ? data.dreams.order.slice() : [];
+      AREAS.forEach(function(a){ if(dorder.indexOf(a) < 0) dorder.push(a); });
+      dorder.forEach(function(a){
+        var rec = darea[a] || {};
+        var line = (rec.line || "").trim();
+        if(!rec.photo && !line) return;
+        out.push({ src: rec.photo || "", caption: line ? (a + ": " + line) : a });
+      });
+      return out;
+    })();
+    lines.push('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">');
+    lines.push('<meta name="viewport" content="width=device-width,initial-scale=1">');
+    lines.push('<title>خطتي 2027' + (name ? " — " + esc(name) : "") + '</title>');
+    lines.push('<style>'
+      + ':root{--bg:#fbf7ff;--surface:#fff;--surface2:#f4ebfb;--ink:#2c1433;--muted:#6f5a78;--line:#e7d8f2;--plum:#4a1d5c;--rose:#c94f7c;--gold:#b8860b;--teal:#147d7a}'
+      + '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.8}'
+      + '.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}'
+      + '.head{background:linear-gradient(135deg,#4a1d5c,#7b2f8f);color:#fff;border-radius:24px;padding:26px 22px}'
+      + '.head h1{margin:0 0 6px;font-size:1.7rem}.head .name{font-size:1.15rem;font-weight:800}'
+      + '.head .word{color:#ffe9a8;font-weight:800;margin-top:8px}'
+      + 'h2{color:var(--plum);font-size:1.15rem;margin:26px 0 10px}'
+      + '.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}'
+      + '.muted{color:var(--muted);font-size:.92rem}'
+      + '.bar{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:6px}'
+      + '.bar i{display:block;height:100%;background:var(--rose);border-radius:999px}'
+      + '.wheel{display:grid;gap:8px}.wheel .row{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:center;font-size:.95rem}'
+      + '.goal h3{margin:0 0 6px;font-size:1.02rem;color:var(--plum)}'
+      + '.goal .tag{display:inline-block;background:var(--surface2);color:var(--plum);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:800;margin-inline-start:6px}'
+      + '.dreams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}'
+      + '.dream{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}'
+      + '.dream img{display:block;width:100%;height:120px;object-fit:cover}'
+      + '.dream p{margin:0;padding:8px 10px;font-size:.88rem}'
+      + '.q .m{font-weight:900;color:var(--plum);margin-top:10px}'
+      + 'footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}'
+      + '</style></head><body><div class="wrap">');
+    lines.push('<div class="head"><h1>خطتي الشخصية لعام 2027</h1>'
+      + (name ? '<div class="name">' + esc(name) + '</div>' : '')
+      + (f.word ? '<div class="word">كلمة العام: ' + esc(f.word) + '</div>' : '')
+      + (f.intention ? '<div class="muted" style="color:#f0dcff;margin-top:6px">نيتي: ' + esc(f.intention) + '</div>' : '')
+      + '</div>');
+    if(f.reviewProud || f.reviewLessons || f.reviewLetGo || f.reviewGrateful){
+      lines.push('<h2>تقييم 2026</h2><div class="card">');
+      if(f.reviewProud) lines.push('<div><b>أفتخر بـ:</b> ' + esc(f.reviewProud) + '</div>');
+      if(f.reviewLessons) lines.push('<div><b>تعلمت:</b> ' + esc(f.reviewLessons) + '</div>');
+      if(f.reviewLetGo) lines.push('<div><b>أترك ورايا:</b> ' + esc(f.reviewLetGo) + '</div>');
+      if(f.reviewGrateful) lines.push('<div><b>ممتنة لـ:</b> ' + esc(f.reviewGrateful) + '</div>');
+      lines.push('</div>');
+    }
+    lines.push('<h2>عجلة النجاح</h2><div class="card wheel">');
+    AREAS.forEach(function(a){
+      var v = (data.wheel && data.wheel[a]) || 0;
+      lines.push('<div class="row"><span>' + esc(a) + '</span><span class="bar"><i style="width:' + (v*10) + '%"></i></span><b>' + v + '/10</b></div>');
+    });
+    lines.push('</div>');
+    if(goals.length){
+      lines.push('<h2>أهدافي</h2>');
+      goals.forEach(function(g, i){
+        lines.push('<div class="card goal"><h3>' + (i+1) + '. ' + esc(g.title) + (g.area ? '<span class="tag">' + esc(g.area) + '</span>' : '') + '</h3>');
+        if(g.measure) lines.push('<div class="muted"><b>كيف أقيسه:</b> ' + esc(g.measure) + '</div>');
+        if(g.deadline) lines.push('<div class="muted"><b>الموعد:</b> ' + esc(g.deadline) + '</div>');
+        if(g.why) lines.push('<div class="muted"><b>ليه مهم:</b> ' + esc(g.why) + '</div>');
+        if(g.step) lines.push('<div class="muted"><b>أول خطوة:</b> ' + esc(g.step) + '</div>');
+        lines.push('<div class="bar"><i style="width:' + (parseInt(g.progress,10) || 0) + '%"></i></div><div class="muted">تقدمي ' + (parseInt(g.progress,10) || 0) + '%</div></div>');
+      });
+    }
+    if(dreams.length){
+      lines.push('<h2>لوحة أحلامي</h2><div class="dreams">');
+      dreams.forEach(function(d){
+        var cap = (d.caption || d.text || "").trim();
+        lines.push('<div class="dream">' + (d.src ? '<img alt="" src="' + esc(d.src) + '">' : '') + (cap ? '<p>' + esc(cap) + '</p>' : '') + '</div>');
+      });
+      lines.push('</div>');
+    }
+    var q = f.quarter || {};
+    var months = [["jan","يناير"],["feb","فبراير"],["mar","مارس"]];
+    var anyQ = months.some(function(m){ var o = q[m[0]] || {}; return o.focus || o.priorities || o.habit; });
+    if(anyQ){
+      lines.push('<h2>مخطط الربع الأول</h2><div class="card q">');
+      months.forEach(function(m){
+        var o = q[m[0]] || {};
+        if(!o.focus && !o.priorities && !o.habit) return;
+        lines.push('<div class="m">' + esc(m[1]) + '</div>');
+        if(o.focus) lines.push('<div class="muted">التركيز: ' + esc(o.focus) + '</div>');
+        if(o.priorities) lines.push('<div class="muted">الأولويات: ' + esc(String(o.priorities).replace(/\n/g, " · ")) + '</div>');
+        if(o.habit) lines.push('<div class="muted">عادتي: ' + esc(o.habit) + '</div>');
+      });
+      lines.push('</div>');
+    }
+    lines.push('<footer>خطتي 2027 · اتحفظت في ' + esc(cardDate()) + '<br>الملف ده نسخة احتياطية — تقدري ترفعيه تاني في الصفحة عشان تكمّلي.</footer>');
+    lines.push('</div>');
+    var openTag = '<' + 'script type="application/json" id="khotaty-plan">';
+    var closeTag = '<' + '/script>';
+    lines.push(openTag + JSON.stringify(data).replace(/</g, "\\u003c") + closeTag);
+    lines.push('</body></html>');
+    return lines.join("\n");
+  }
+  function parsePlan(text){
+    var m = String(text).match(/<script[^>]*id="khotaty-plan"[^>]*>([\s\S]*?)<\/script>/i);
+    return JSON.parse(m ? m[1] : text);
+  }
   document.getElementById("download-json").addEventListener("click", function(){
-    download(fileBase() + ".json", JSON.stringify(collect(), null, 2), "application/json");
-    toast("نزل ملف خطتك ✅ احفظيه عندك للمتابعة");
+    download(fileBase() + "-نسخة-احتياطية.html", planHtml(collect()), "text/html;charset=utf-8");
+    toast("نزل ملف خطتك ✅ افتحيه تشوفيه، وارفعيه هنا لما ترجعي");
   });
   document.getElementById("download-txt").addEventListener("click", function(){
     download(fileBase() + ".txt", summaryText(), "text/plain;charset=utf-8");
@@ -1874,7 +1987,7 @@
     var reader = new FileReader();
     reader.onload = function(){
       try{
-        apply(JSON.parse(reader.result));
+        apply(parsePlan(reader.result));
         toast("رجعت خطتك ✅ كمّلي متابعتك");
         document.getElementById("follow").scrollIntoView({behavior:"smooth"});
       }catch(e){
@@ -2413,4 +2526,4 @@
 })();
 </script>
 </body>
-      </html>
+          </html>
