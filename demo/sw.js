@@ -1,22 +1,22 @@
 /* خطتي 2027 — service worker
-   بيخلي الصفحة تفتح من غير نت، وبيحدّث نفسه لما ينزل إصدار جديد.
-   ما بيمسك أي طلب للسحابة (Supabase) ولا لأي دومين تاني. */
-var CACHE = "khotaty-2027-v2";
+   كل الصور متضمّنة جوه الصفحة والمانيفست كـ data URI، فالكاش هنا نصّي بس:
+   مفيش ملف صورة ممكن يرجع 404 ويكسر التثبيت.
+   وكل ملف بيتحفظ لوحده، فلو واحد ما نزلش الباقي بيكمل عادي. */
+var CACHE = "khotaty-2027-v3";
 var ASSETS = [
   "./",
   "./index.html",
-  "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png"
+  "./manifest.webmanifest"
 ];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE)
-      .then(function (cache) { return cache.addAll(ASSETS); })
+      .then(function (cache) {
+        return Promise.all(ASSETS.map(function (url) {
+          return cache.add(url).catch(function () { /* ملف مش موجود؟ ما نكسرش التثبيت */ });
+        }));
+      })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -48,7 +48,11 @@ self.addEventListener("fetch", function (event) {
           caches.open(CACHE).then(function (c) { c.put("./index.html", copy); });
           return res;
         })
-        .catch(function () { return caches.match("./index.html"); })
+        .catch(function () {
+          return caches.match("./index.html").then(function (hit) {
+            return hit || caches.match("./");
+          });
+        })
     );
     return;
   }
