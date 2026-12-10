@@ -1,0 +1,1884 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#4a1d5c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="خطتي 2027" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+<title>خطتي 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbf7ff; --surface:#ffffff; --surface2:#f4ebfb; --ink:#2c1433; --muted:#6f5a78;
+    --line:#e7d8f2; --plum:#4a1d5c; --plum2:#6d2a7d; --rose:#c94f7c; --rose-soft:#fdeef4;
+    --gold:#b8860b; --gold-soft:#fdf3d7; --teal:#147d7a; --teal-soft:#e2f4f2;
+    --shadow:0 10px 30px rgba(74,29,92,.10); --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#180d20; --surface:#241231; --surface2:#2e1840; --ink:#f6ecfb; --muted:#c9aed6;
+      --line:#43265c; --plum:#e9d5f5; --plum2:#c99ae0; --rose:#f08bb0; --rose-soft:#3a1a2c;
+      --gold:#e8c15a; --gold-soft:#3a2f14; --teal:#5fd0c9; --teal-soft:#123331;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    line-height:1.75; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,input,textarea{font:inherit;color:inherit}
+  button,select,input:not([type="range"]){min-height:44px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+
+  /* nav */
+  nav{
+    position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  nav .inner{max-width:1060px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  nav a{
+    color:var(--plum);text-decoration:none;font-weight:700;font-size:.92rem;
+    padding:8px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center;
+  }
+  nav a:hover{background:var(--surface2)}
+  nav .brand{font-weight:900;color:var(--rose);margin-inline-end:auto}
+
+  /* hero */
+  .hero{
+    margin-top:22px;border-radius:28px;padding:34px 26px 28px;color:#fff;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#3a1249 0%,#6d2a7d 55%,#c94f7c 130%);
+    box-shadow:var(--shadow);
+  }
+  .hero::after{
+    content:"";position:absolute;inset-inline-end:-70px;top:-70px;width:240px;height:240px;border-radius:50%;
+    border:34px solid rgba(255,255,255,.10);
+  }
+  .hero::before{
+    content:"";position:absolute;inset-inline-start:-40px;bottom:-90px;width:190px;height:190px;border-radius:50%;
+    background:rgba(232,193,90,.18);
+  }
+  .hero>*{position:relative;z-index:1}
+  .hero h1{margin:0 0 6px;font-size:clamp(1.9rem,5.5vw,3rem);font-weight:900;line-height:1.3}
+  .hero .sub{margin:0;max-width:620px;color:#f3e2f7;font-size:1.05rem}
+  .hero .verse{font-family:"Amiri",serif;font-style:italic;font-size:1.15rem;color:#ffe9a8;margin:14px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;
+    padding:6px 14px;border-radius:999px;font-size:.9rem;font-weight:700;
+  }
+  .hero-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:22px}
+  .hero-grid label{display:block;font-size:.88rem;font-weight:700;color:#f3e2f7;margin-bottom:4px}
+  .hero .hero-grid input[type="text"]{
+    width:100%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;
+    border-radius:12px;padding:10px 14px;
+  }
+  .hero .hero-grid input::placeholder{color:rgba(255,255,255,.7)}
+  .hero .hero-grid input:focus{outline:2px solid #ffe9a8;outline-offset:1px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow)}
+  .stat .num{font-size:1.7rem;font-weight:900;color:var(--plum2);line-height:1.3}
+  .stat .lbl{font-size:.86rem;color:var(--muted);font-weight:700}
+
+  section{margin-top:38px;scroll-margin-top:76px}
+  .sec-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+  .step{
+    flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+    background:var(--plum2);color:#fff;font-weight:900;font-size:1.15rem;margin-top:4px;
+  }
+  @media (prefers-color-scheme: dark){ .step{background:#6d2a7d} }
+  .sec-head h2{margin:0;font-size:1.55rem;font-weight:900;color:var(--plum);line-height:1.4}
+  .sec-head p{margin:2px 0 0;color:var(--muted)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field label{display:block;font-weight:800;margin-bottom:6px}
+  .field .hint{font-weight:400;color:var(--muted);font-size:.88rem;display:block}
+  textarea,input[type="text"],input[type="date"],select{
+    width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;
+  }
+  textarea{min-height:92px;resize:vertical}
+  textarea:focus,input:focus,select:focus{outline:2px solid var(--rose);outline-offset:1px;border-color:transparent}
+
+  /* wheel */
+  .wheel-layout{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:26px;align-items:center}
+  .wheel-box{text-align:center}
+  .wheel-box svg{width:100%;max-width:360px;height:auto}
+  .wheel-note{color:var(--muted);font-size:.92rem;margin:6px 0 0}
+  .wheel-note strong{color:var(--rose)}
+  .sliders{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+  .slider-row label{display:flex;justify-content:space-between;font-weight:800;margin-bottom:2px}
+  .slider-row output{
+    background:var(--rose-soft);color:var(--rose);border-radius:999px;min-width:38px;text-align:center;
+    padding:0 8px;font-weight:900;
+  }
+  input[type="range"]{width:100%;height:36px;accent-color:var(--rose);cursor:pointer;margin:0;direction:ltr}
+
+  /* goals */
+  .goal{border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;background:var(--bg)}
+  .goal-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .goal-top .gnum{
+    width:34px;height:34px;border-radius:50%;background:var(--gold-soft);color:var(--gold);
+    display:grid;place-items:center;font-weight:900;flex:0 0 auto;
+  }
+  .goal-top .gtitle{font-weight:900;color:var(--plum)}
+  .goal-top button{margin-inline-start:auto}
+  .smart-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .smart-legend span{background:var(--teal-soft);color:var(--teal);border-radius:999px;padding:4px 12px;font-size:.88rem;font-weight:800}
+  .btn{
+    border:none;border-radius:999px;padding:10px 22px;font-weight:900;cursor:pointer;min-height:44px;
+    background:var(--rose);color:#fff;transition:filter .15s;
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn.secondary{background:var(--surface2);color:var(--plum);border:1.5px solid var(--line)}
+  .btn.teal{background:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ .btn.teal{color:#0b2422} .btn{color:#2c0f1c} }
+  .btn.small{padding:6px 16px;min-height:40px;font-size:.92rem}
+  .btn.danger{background:transparent;color:var(--rose);border:1.5px solid var(--rose)}
+
+  /* dream board */
+  .dream-board{
+    border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);
+    background:
+      radial-gradient(circle at 1px 1px, var(--line) 1.2px, transparent 0) 0 0/22px 22px,
+      linear-gradient(150deg,var(--rose-soft),var(--surface2) 55%,var(--gold-soft));
+  }
+  .dream-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .dream-empty{
+    border:2px dashed var(--rose);border-radius:16px;padding:34px 20px;text-align:center;
+    color:var(--muted);background:color-mix(in srgb,var(--surface) 72%,transparent);font-weight:700;
+  }
+  .dream-empty .big{font-size:2.2rem;display:block;margin-bottom:6px}
+  .dream-empty.dragging{background:var(--rose-soft);color:var(--rose)}
+  .dream-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .dream-card{
+    margin:0;background:#fff;color:#2c1433;border-radius:6px;padding:10px 10px 12px;
+    box-shadow:0 12px 26px rgba(74,29,92,.20);position:relative;
+  }
+  .dream-card:nth-child(3n+1){transform:rotate(-1.4deg)}
+  .dream-card:nth-child(3n+2){transform:rotate(1.1deg)}
+  .dream-card:nth-child(3n){transform:rotate(-.6deg)}
+  .dream-card::before{
+    content:"";position:absolute;top:-11px;inset-inline-start:50%;transform:translateX(50%) rotate(-3deg);
+    width:76px;height:22px;background:rgba(232,193,90,.55);border-radius:2px;z-index:1;
+  }
+  .dream-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px;display:block;background:#f4ebfb}
+  .dream-text{
+    aspect-ratio:4/3;border-radius:3px;display:grid;place-items:center;padding:16px;text-align:center;
+    background:linear-gradient(140deg,#6d2a7d,#c94f7c);color:#fff;
+  }
+  .dream-text textarea{
+    background:transparent;border:none;color:#fff;text-align:center;font-weight:900;font-size:1.15rem;
+    min-height:0;height:100%;resize:none;padding:4px;
+  }
+  .dream-text textarea::placeholder{color:rgba(255,255,255,.75)}
+  .dream-text textarea:focus{outline:2px solid #ffe9a8}
+  .dream-card figcaption{margin-top:10px}
+  .dream-card .dream-caption{
+    width:100%;border:none;background:transparent;text-align:center;font-weight:800;color:#4a1d5c;
+    padding:4px 6px;min-height:40px;
+  }
+  .dream-card .dream-caption::placeholder{color:#a58bb0;font-weight:600}
+  .dream-card .dream-caption:focus{outline:2px solid var(--rose);border-radius:8px}
+  .dream-meta{display:flex;gap:8px;align-items:center;margin-top:6px}
+  .dream-meta select{
+    flex:1;min-width:0;border:1.5px solid #e7d8f2;background:#fbf7ff;color:#4a1d5c;border-radius:999px;
+    padding:4px 8px;min-height:40px;font-size:.85rem;font-weight:700;
+  }
+  .dream-meta .btn.danger{color:#c94f7c;border-color:#c94f7c}
+  .dream-count{color:var(--muted);font-weight:700;font-size:.92rem;margin:14px 0 0;text-align:center}
+
+  /* months */
+  .months{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .month{border-radius:var(--radius);padding:20px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+  .month h3{margin:0 0 4px;font-size:1.25rem;font-weight:900}
+  .month.jan h3{color:var(--teal)} .month.feb h3{color:var(--plum2)} .month.mar h3{color:var(--rose)}
+  .month .field{margin-top:12px}
+  .month textarea{min-height:74px}
+
+  /* follow-up */
+  .follow{border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;background:var(--bg)}
+  .follow h3{margin:0 0 12px;color:var(--plum);font-weight:900}
+
+  /* save bar */
+  .save-card{background:linear-gradient(135deg,var(--surface2),var(--rose-soft));border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .save-card h2{margin:0 0 6px;color:var(--plum);font-weight:900;font-size:1.4rem}
+  .save-card p{margin:0 0 16px;color:var(--muted)}
+  .save-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .toast{
+    position:fixed;inset-inline:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-width:520px;margin:0 auto;background:var(--plum);color:#fff;text-align:center;font-weight:800;
+    padding:13px 20px;border-radius:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;
+  }
+  @media (prefers-color-scheme: dark){ .toast{background:#6d2a7d} }
+  .toast.show{opacity:1}
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:.92rem}
+  footer .verse{font-family:"Amiri",serif;font-style:italic;font-size:1.1rem;color:var(--plum2)}
+
+  @media (max-width:760px){
+    .hero-grid,.grid2,.sliders{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .wheel-layout{grid-template-columns:1fr}
+    .months{grid-template-columns:1fr}
+    .dream-grid{grid-template-columns:1fr 1fr;gap:16px}
+    .card{padding:18px}
+    nav .brand{width:100%;margin:0}
+  }
+  @media print{
+    nav,.save-actions,.btn{display:none!important}
+    body{background:#fff}
+    .hero{box-shadow:none}
+    section{break-inside:avoid}
+  }
+
+  /* ===== إضافات: شريط الحفظ + التقويم ===== */
+  .save-chip{
+    display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:8px 15px;border-radius:999px;
+    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);color:#fff;
+    font-size:.87rem;font-weight:700;line-height:1.4;
+  }
+  .save-chip .dot{width:9px;height:9px;border-radius:50%;background:#9fe6a9;flex:0 0 auto;box-shadow:0 0 0 3px rgba(159,230,169,.18)}
+  .save-chip.warn .dot{background:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.18)}
+  .save-chip.bad .dot{background:#ff97ab;box-shadow:0 0 0 3px rgba(255,151,171,.18)}
+  .save-chip.busy .dot{background:#fff;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  .notice{border-radius:14px;padding:12px 14px;font-size:.92rem;font-weight:600;margin-top:14px;line-height:1.65}
+  .notice.info{background:var(--teal-soft);color:var(--teal);border:1px solid color-mix(in srgb,var(--teal) 28%,transparent)}
+  .notice.warn{background:var(--gold-soft);color:#7d5b06;border:1px solid color-mix(in srgb,var(--gold) 32%,transparent)}
+  .notice.bad{background:var(--rose-soft);color:var(--rose);border:1px solid color-mix(in srgb,var(--rose) 32%,transparent)}
+  @media (prefers-color-scheme: dark){ .notice.warn{color:#f2d98a} }
+
+  .cal-summary{margin:6px 0 14px;color:var(--muted);font-weight:700;font-size:.95rem}
+  .evt-list{margin-top:18px;border-top:1px solid var(--line)}
+  .evt{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px dashed var(--line)}
+  .evt .when{font-weight:900;color:var(--plum2);font-size:.86rem;min-width:104px;line-height:1.5}
+  .evt .what{flex:1;min-width:0}
+  .evt .what b{display:block;font-weight:800;font-size:.97rem}
+  .evt .what span{color:var(--muted);font-size:.86rem;display:block;margin-top:2px}
+  .evt a.gcal{
+    color:var(--rose);font-weight:800;font-size:.82rem;text-decoration:none;
+    border:1px solid var(--line);border-radius:999px;padding:7px 11px;white-space:nowrap;align-self:center;
+  }
+  .evt a.gcal:hover{background:var(--rose-soft)}
+  details.months-more{margin-top:14px}
+  details.months-more summary{cursor:pointer;font-weight:800;color:var(--plum);padding:8px 0}
+  @media (max-width:760px){
+    .evt{flex-wrap:wrap}
+    .evt .when{min-width:0;width:100%}
+    .evt a.gcal{align-self:flex-start}
+  }
+
+
+
+  /* nav أصغر على التلفون: سطر واحد بيتزحلق */
+  html{scroll-padding-top:64px}
+  @media (max-width:760px){
+    nav .inner{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    nav .inner::-webkit-scrollbar{display:none}
+    nav .brand{width:auto;flex:0 0 auto;margin-inline-end:8px;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+    nav a{flex:0 0 auto;white-space:nowrap}
+  }
+
+</style>
+</head>
+<body>
+
+<nav aria-label="أقسام الخطة">
+  <div class="inner">
+    <span class="brand">خطتي 2027 🌸</span>
+    <a href="#review">تقييم 2026</a>
+    <a href="#wheel">عجلة النجاح</a>
+    <a href="#goals">أهدافي SMART</a>
+    <a href="#dream">لوحة أحلامي</a>
+    <a href="#quarter">الربع السنوي</a>
+    <a href="#follow">المتابعة الشهرية</a>
+    <a href="#calendar">تقويمي</a>
+    <a href="#save">حفظ خطتي</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="hero">
+    <h1>خطتك الشخصية لعام 2027</h1>
+    <p class="sub">صفحة خاصة بيك إنتِ: قيّمي عامك الفات، شوفي عجلة نجاحك، حددي أهدافك بطريقة SMART، ابنِي لوحة أحلامك بصورك، واطلعي بمخطط الربع الأول وتابعي نفسك شهر بشهر.</p>
+    <p class="verse">«إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ»</p>
+    <div class="chips">
+      <span class="chip">الجمعة 25 ديسمبر 2026</span>
+      <span class="chip">7 – 10 مساءً · 3 ساعات</span>
+      <span class="chip">أونلاين</span>
+      <span class="chip">تسجيل مبكر 8$ · عادي 10$</span>
+    </div>
+    <div class="save-chip" id="save-chip"><span class="dot"></span><span id="save-text">الحفظ التلقائي شغّال</span></div>
+    <div class="hero-grid">
+      <div>
+        <label for="f-name">اسمك</label>
+        <input id="f-name" type="text" data-field="name" placeholder="اكتبي اسمك هنا" autocomplete="name">
+      </div>
+      <div>
+        <label for="f-word">كلمة عامك 2027</label>
+        <input id="f-word" type="text" data-field="word" placeholder="مثلاً: انطلاقة، توازن، ثبات…">
+      </div>
+      <div>
+        <label for="f-intention">نيّتك لهذا العام</label>
+        <input id="f-intention" type="text" data-field="intention" placeholder="أقرب نية لقلبك…">
+      </div>
+    </div>
+  </header>
+
+  <div class="stats" aria-label="ملخص خطتك">
+    <div class="stat"><div class="num" id="stat-wheel">–</div><div class="lbl">متوسط عجلة النجاح</div></div>
+    <div class="stat"><div class="num" id="stat-goals">0</div><div class="lbl">هدف في خطتك</div></div>
+    <div class="stat"><div class="num" id="stat-progress">0%</div><div class="lbl">تقدم أهدافك</div></div>
+    <div class="stat"><div class="num" id="stat-focus" style="font-size:1.15rem;padding-top:8px">–</div><div class="lbl">مجال يحتاج اهتمامك</div></div>
+  </div>
+
+  <!-- 1: review -->
+  <section id="review">
+    <div class="sec-head">
+      <div class="step">1</div>
+      <div>
+        <h2>تقييم عامك السابق 2026</h2>
+        <p>قبل ما تخططي للجاي، شوفي الفات بصدق وامتنان.</p>
+      </div>
+    </div>
+    <div class="card grid2">
+      <div class="field">
+        <label for="r-proud">أفتخر بـ…<span class="hint">إنجازات ولو صغيرة، ومواقف عدّيتيها بقوة</span></label>
+        <textarea id="r-proud" data-field="reviewProud" placeholder="اكتبي هنا…"></textarea>
+      </div>
+      <div class="field">
+        <label for="r-lessons">تعلّمت…<span class="hint">دروس العام الفات اللي حتاخديها معاك لـ2027</span></label>
+        <textarea id="r-lessons" data-field="reviewLessons" placeholder="اكتبي هنا…"></textarea>
+      </div>
+      <div class="field">
+        <label for="r-letgo">أترك وراي…<span class="hint">عادات، علاقات، أو أفكار ما عادت تخدمك</span></label>
+        <textarea id="r-letgo" data-field="reviewLetGo" placeholder="اكتبي هنا…"></textarea>
+      </div>
+      <div class="field">
+        <label for="r-grateful">ممتنة لـ…<span class="hint">نعم وأشخاص وفرص في عامك الفات</span></label>
+        <textarea id="r-grateful" data-field="reviewGrateful" placeholder="اكتبي هنا…"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2: wheel -->
+  <section id="wheel">
+    <div class="sec-head">
+      <div class="step">2</div>
+      <div>
+        <h2>عجلة النجاح</h2>
+        <p>قيّمي كل مجال من 1 إلى 10 حسب رضاك عنه الآن، وشوفي شكل عجلتك.</p>
+      </div>
+    </div>
+    <div class="card wheel-layout">
+      <div class="wheel-box">
+        <svg id="wheel-svg" viewBox="0 0 340 340" role="img" aria-label="رسم عجلة النجاح حسب تقييمك"></svg>
+        <p class="wheel-note" id="wheel-note"></p>
+      </div>
+      <div class="sliders" id="sliders"></div>
+    </div>
+  </section>
+
+  <!-- 3: goals -->
+  <section id="goals">
+    <div class="sec-head">
+      <div class="step">3</div>
+      <div>
+        <h2>أهدافك بطريقة SMART</h2>
+        <p>هدف واضح خير من عشرة أهداف غامضة. ابدئي بـ 3 أهداف رئيسية.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="smart-legend" aria-label="معنى SMART">
+        <span>S محدد</span><span>M قابل للقياس</span><span>A قابل للتحقيق</span><span>R مرتبط بحياتك</span><span>T له موعد</span>
+      </div>
+      <div id="goals-list"></div>
+      <button type="button" class="btn secondary" id="add-goal">+ أضيفي هدفاً</button>
+    </div>
+  </section>
+
+  <!-- 4: dream board -->
+  <section id="dream">
+    <div class="sec-head">
+      <div class="step">4</div>
+      <div>
+        <h2>لوحة أحلامك 2027 ✨</h2>
+        <p>ارفعي صور من تلفونك تمثّل حياتك اللي عايزاها في 2027، واكتبي تحت كل صورة كلمة تذكّرك بهدفك. صورك بتتحفظ مع ملف خطتك عندك إنتِ بس.</p>
+      </div>
+    </div>
+    <div class="dream-board">
+      <div class="dream-actions">
+        <button type="button" class="btn" id="dream-add-photos">📷 أضيفي صورك</button>
+        <input type="file" id="dream-file" accept="image/*" multiple hidden>
+        <button type="button" class="btn secondary" id="dream-add-text">✍️ أضيفي بطاقة كلمات</button>
+        <button type="button" class="btn teal" id="dream-download">تنزيل لوحتي كصورة</button>
+      </div>
+      <div class="dream-empty" id="dream-empty">
+        <span class="big" aria-hidden="true">🌸</span>
+        لوحتك فاضية لسه — أضيفي أول صورة من أحلامك، أو اسحبي الصور وأفلتيها هنا.
+      </div>
+      <div class="dream-grid" id="dream-grid"></div>
+      <p class="dream-count" id="dream-count"></p>
+    </div>
+  </section>
+
+  <!-- 5: quarter -->
+  <section id="quarter">
+    <div class="sec-head">
+      <div class="step">5</div>
+      <div>
+        <h2>مخطط الربع السنوي — يناير إلى مارس</h2>
+        <p>قسّمي أهدافك على الشهور الثلاثة: لكل شهر تركيز واحد وأولويات واضحة.</p>
+      </div>
+    </div>
+    <div class="months" id="months"></div>
+  </section>
+
+  <!-- 6: follow-up -->
+  <section id="follow">
+    <div class="sec-head">
+      <div class="step">6</div>
+      <div>
+        <h2>المتابعة الشهرية</h2>
+        <p>آخر كل شهر ارجعي هنا: سجّلي تقدمك، احتفلي بإنجازك، وعدّلي خطوتك الجاية.</p>
+      </div>
+    </div>
+    <div class="card" id="follows"></div>
+  </section>
+
+
+  <!-- 7: calendar -->
+  <section id="calendar">
+    <div class="sec-head">
+      <div class="step">7</div>
+      <div>
+        <h2>تقويمي وحسابي 🗓️</h2>
+        <p>نزّلي تقويمك مرة واحدة: بداية السنة، مواعيد أهدافك، وتذكير آخر كل شهر — على تلفونك وفي Google Calendar. وما بتبعت شي عنك لأي حد.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="grid2">
+        <div class="field">
+          <label for="cal-time">وقت التذكير<span class="hint">الساعة اللي تحبي تصحى/تتصلي بيها آخر كل شهر</span></label>
+          <input type="time" id="cal-time" data-field="calendar.time" value="20:00">
+        </div>
+      </div>
+      <p class="cal-summary" id="cal-summary"></p>
+      <div class="save-actions">
+        <button type="button" class="btn" id="cal-ics">تنزيل تقويمي (.ics)</button>
+        <button type="button" class="btn teal" id="cal-drive">نسخة لدرايفي</button>
+        <button type="button" class="btn secondary" id="cal-tasks">ضيفي أهدافي كتاسكات في Google Tasks</button>
+      </div>
+      <div class="notice info" id="cal-note">التذكيرات بتفتح بتوقيت تلفونك إنتِ، ومواعيد الأهداف زي ما كتبتيها بالظبط.</div>
+      <div class="notice info" id="drive-note" hidden></div>
+      <div class="notice info" id="tasks-note" hidden></div>
+      <div id="cal-events" class="evt-list"></div>
+    </div>
+  </section>
+
+  <!-- save -->
+  <section id="save">
+    <div class="save-card">
+      <h2>احفظي خطتك عندك 💾</h2>
+      <p>نزّلي ملف خطتك واحفظيه في تلفونك، ولما ترجعي للمتابعة ارفعي نفس الملف هنا وحتلقي كل كلامك وصور لوحة أحلامك زي ما خليتيهم. ولو عايزة صورة واحدة تجمع خطتك، اضغطي «ملخصي كصورة». خطتك خاصة بيك وما بتطلع من جهازك.</p>
+      <div class="save-actions">
+        <button type="button" class="btn" id="download-json">تنزيل ملف خطتي</button>
+        <button type="button" class="btn teal" id="import-btn">استيراد خطتي</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+        <button type="button" class="btn secondary" id="download-image">ملخصي كصورة 🖼️</button>
+        <button type="button" class="btn secondary" id="download-txt">تنزيل ملخص نصي</button>
+        <button type="button" class="btn secondary" id="copy-summary">نسخ الملخص</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="verse">«وَقُل رَّبِّ زِدْنِي عِلْمًا»</p>
+    <p>التخطيط الشخصي لعام 2027 — فعالية خاصة بالبنات</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var AREAS = ["الروحي","الصحي","النفسي","العائلي","الاجتماعي","المهني والدراسي","المالي","تطوير الذات"];
+  var MONTHS = [
+    {key:"jan", name:"يناير", cls:"jan"},
+    {key:"feb", name:"فبراير", cls:"feb"},
+    {key:"mar", name:"مارس", cls:"mar"}
+  ];
+  var toastTimer = null;
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- wheel sliders ---------- */
+  var slidersBox = document.getElementById("sliders");
+  var wheelValues = AREAS.map(function(){ return 5; });
+  AREAS.forEach(function(area, i){
+    var row = el("div","slider-row");
+    var label = el("label");
+    label.htmlFor = "wheel-" + i;
+    label.appendChild(el("span",null,area));
+    var out = el("output",null,"5");
+    out.id = "wheel-out-" + i;
+    label.appendChild(out);
+    var input = document.createElement("input");
+    input.type = "range"; input.min = "1"; input.max = "10"; input.step = "1"; input.value = "5";
+    input.id = "wheel-" + i; input.setAttribute("aria-label","تقييم المجال " + area);
+    input.addEventListener("input", function(){
+      wheelValues[i] = parseInt(input.value,10);
+      out.textContent = input.value;
+      drawWheel(); updateStats();
+    });
+    row.appendChild(label); row.appendChild(input);
+    slidersBox.appendChild(row);
+  });
+
+  var svg = document.getElementById("wheel-svg");
+  var NS = "http://www.w3.org/2000/svg";
+  function point(i, value){
+    var angle = (Math.PI*2*i/AREAS.length) - Math.PI/2;
+    var r = 118 * (value/10);
+    return [170 + r*Math.cos(angle), 170 + r*Math.sin(angle)];
+  }
+  function polygonPoints(values){
+    return values.map(function(v,i){ return point(i,v).join(","); }).join(" ");
+  }
+  function drawWheel(){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    [2.5,5,7.5,10].forEach(function(level){
+      var p = document.createElementNS(NS,"polygon");
+      p.setAttribute("points", polygonPoints(AREAS.map(function(){return level;})));
+      p.setAttribute("fill","none");
+      p.setAttribute("stroke","var(--line)");
+      p.setAttribute("stroke-width","1");
+      svg.appendChild(p);
+    });
+    AREAS.forEach(function(area,i){
+      var outer = point(i,10);
+      var line = document.createElementNS(NS,"line");
+      line.setAttribute("x1","170"); line.setAttribute("y1","170");
+      line.setAttribute("x2",outer[0]); line.setAttribute("y2",outer[1]);
+      line.setAttribute("stroke","var(--line)");
+      svg.appendChild(line);
+      var lp = point(i,12.6);
+      var text = document.createElementNS(NS,"text");
+      text.setAttribute("x",lp[0]); text.setAttribute("y",lp[1]);
+      text.setAttribute("text-anchor","middle");
+      text.setAttribute("dominant-baseline","middle");
+      text.setAttribute("font-size","12.5");
+      text.setAttribute("font-weight","700");
+      text.setAttribute("fill","var(--muted)");
+      text.textContent = area;
+      svg.appendChild(text);
+    });
+    var shape = document.createElementNS(NS,"polygon");
+    shape.setAttribute("points", polygonPoints(wheelValues));
+    shape.setAttribute("fill","rgba(201,79,124,.28)");
+    shape.setAttribute("stroke","#c94f7c");
+    shape.setAttribute("stroke-width","2.5");
+    shape.setAttribute("stroke-linejoin","round");
+    svg.appendChild(shape);
+    wheelValues.forEach(function(v,i){
+      var pt = point(i,v);
+      var c = document.createElementNS(NS,"circle");
+      c.setAttribute("cx",pt[0]); c.setAttribute("cy",pt[1]); c.setAttribute("r","4.5");
+      c.setAttribute("fill","#c94f7c");
+      svg.appendChild(c);
+    });
+    var minVal = Math.min.apply(null,wheelValues);
+    var minAreas = AREAS.filter(function(a,i){ return wheelValues[i] === minVal; });
+    var note = document.getElementById("wheel-note");
+    note.innerHTML = "";
+    if(minAreas.length === AREAS.length){
+      note.appendChild(document.createTextNode("كل المجالات متساوية الآن — عدّلي التقييمات لمعرفة أولويتك."));
+    } else if(minAreas.length > 1){
+      note.appendChild(document.createTextNode("أقل مجالاتك الآن: "));
+      note.appendChild(el("strong",null,minAreas.join("، ") + " (" + minVal + "/10)"));
+      note.appendChild(document.createTextNode(" — بداية طيبة لهدف من أهدافك."));
+    } else {
+      note.appendChild(document.createTextNode("أقل مجال عندك الآن: "));
+      note.appendChild(el("strong",null,minAreas[0] + " (" + minVal + "/10)"));
+      note.appendChild(document.createTextNode(" — بداية طيبة لهدف من أهدافك."));
+    }
+  }
+
+  /* ---------- goals ---------- */
+  var goalsList = document.getElementById("goals-list");
+  var goalSeq = 0;
+  function makeGoal(data){
+    data = data || {};
+    var box = el("div","goal");
+    var top = el("div","goal-top");
+    top.appendChild(el("span","gnum",""));
+    top.appendChild(el("span","gtitle","هدفي"));
+    var remove = el("button","btn danger small","حذف");
+    remove.type = "button";
+    remove.addEventListener("click", function(){
+      box.remove(); renumberGoals(); updateStats();
+    });
+    top.appendChild(remove);
+    box.appendChild(top);
+
+    var grid = el("div","grid2");
+    function field(labelText, control, hint){
+      var f = el("div","field");
+      var l = el("label",null,labelText);
+      goalSeq++;
+      control.id = "goal-field-" + goalSeq;
+      l.htmlFor = control.id;
+      if(hint){ var h = el("span","hint",hint); l.appendChild(h); }
+      f.appendChild(l); f.appendChild(control);
+      return f;
+    }
+    var title = document.createElement("input");
+    title.type = "text"; title.className = "g-title";
+    title.placeholder = "مثلاً: أقرأ 6 كتب في تطوير الذات";
+    title.value = data.title || "";
+    title.addEventListener("input", function(){
+      top.querySelector(".gtitle").textContent = title.value.trim() || "هدفي";
+      updateStats();
+    });
+    if(title.value) top.querySelector(".gtitle").textContent = title.value;
+
+    var area = document.createElement("select");
+    area.className = "g-area";
+    AREAS.forEach(function(a){
+      var o = el("option",null,a); o.value = a; area.appendChild(o);
+    });
+    if(data.area) area.value = data.area;
+
+    var measure = document.createElement("input");
+    measure.type = "text"; measure.className = "g-measure";
+    measure.placeholder = "كيف حتعرفي إنك وصلتي؟ رقم أو علامة واضحة";
+    measure.value = data.measure || "";
+
+    var deadline = document.createElement("input");
+    deadline.type = "date"; deadline.className = "g-deadline";
+    deadline.value = data.deadline || "";
+
+    var why = document.createElement("input");
+    why.type = "text"; why.className = "g-why";
+    why.placeholder = "ليه الهدف ده مهم ليك؟";
+    why.value = data.why || "";
+
+    var step = document.createElement("input");
+    step.type = "text"; step.className = "g-step";
+    step.placeholder = "أصغر خطوة تبدئي بيها هذا الأسبوع";
+    step.value = data.step || "";
+
+    grid.appendChild(field("الهدف (محدد)", title));
+    grid.appendChild(field("المجال", area));
+    grid.appendChild(field("كيف تقيسيه؟", measure));
+    grid.appendChild(field("الموعد النهائي", deadline));
+    grid.appendChild(field("ليه مهم ليك؟", why));
+    grid.appendChild(field("أول خطوة", step));
+    box.appendChild(grid);
+
+    var progRow = el("div","slider-row");
+    progRow.style.marginTop = "12px";
+    var pl = el("label");
+    pl.appendChild(el("span",null,"تقدمك في الهدف"));
+    var pout = el("output",null,(data.progress || 0) + "%");
+    pl.appendChild(pout);
+    var prog = document.createElement("input");
+    prog.type = "range"; prog.min = "0"; prog.max = "100"; prog.step = "5";
+    prog.className = "g-progress"; prog.value = data.progress || 0;
+    prog.setAttribute("aria-label","تقدمك في الهدف");
+    goalSeq++; prog.id = "goal-field-" + goalSeq; pl.htmlFor = prog.id;
+    prog.addEventListener("input", function(){
+      pout.textContent = prog.value + "%"; updateStats();
+    });
+    progRow.appendChild(pl); progRow.appendChild(prog);
+    box.appendChild(progRow);
+
+    goalsList.appendChild(box);
+    renumberGoals(); updateStats();
+    return box;
+  }
+  function renumberGoals(){
+    goalsList.querySelectorAll(".goal .gnum").forEach(function(n,i){ n.textContent = i+1; });
+  }
+  document.getElementById("add-goal").addEventListener("click", function(){
+    var g = makeGoal();
+    g.querySelector(".g-title").focus();
+  });
+  makeGoal(); makeGoal(); makeGoal();
+
+  /* ---------- dream board ---------- */
+  var dreamItems = [];
+  var DREAM_MAX = 12;
+  var dreamGrid = document.getElementById("dream-grid");
+  var dreamEmpty = document.getElementById("dream-empty");
+  var dreamCount = document.getElementById("dream-count");
+  var dreamFile = document.getElementById("dream-file");
+
+  function renderDreamBoard(){
+    dreamGrid.innerHTML = "";
+    dreamEmpty.style.display = dreamItems.length ? "none" : "";
+    dreamCount.textContent = dreamItems.length
+      ? dreamItems.length + " من " + DREAM_MAX + " في لوحتك — كل ما تشوفيها تتذكري إنتِ ماشة وين 💜"
+      : "";
+    dreamItems.forEach(function(item, idx){
+      var card = el("figure","dream-card");
+      if(item.type === "text"){
+        var textBox = el("div","dream-text");
+        var ta = document.createElement("textarea");
+        ta.value = item.text || "";
+        ta.placeholder = "اكتبي جملة تحفّزك…";
+        ta.setAttribute("aria-label","بطاقة كلمات في لوحة الأحلام");
+        ta.addEventListener("input", function(){ item.text = ta.value; });
+        textBox.appendChild(ta);
+        card.appendChild(textBox);
+      } else {
+        var img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.caption ? "صورة حلم: " + item.caption : "صورة من لوحة أحلامك";
+        card.appendChild(img);
+      }
+      var cap = el("figcaption");
+      if(item.type !== "text"){
+        var caption = document.createElement("input");
+        caption.type = "text"; caption.className = "dream-caption";
+        caption.value = item.caption || "";
+        caption.placeholder = "اكتبي كلمة تحت الصورة…";
+        caption.setAttribute("aria-label","كلمة تحت الصورة");
+        caption.addEventListener("input", function(){ item.caption = caption.value; });
+        cap.appendChild(caption);
+      }
+      var meta = el("div","dream-meta");
+      var area = document.createElement("select");
+      area.setAttribute("aria-label","مجال الحلم");
+      ["عام"].concat(AREAS).forEach(function(a){
+        var o = el("option",null,a); o.value = a; area.appendChild(o);
+      });
+      area.value = item.area || "عام";
+      area.addEventListener("change", function(){ item.area = area.value; });
+      var remove = el("button","btn danger small","حذف");
+      remove.type = "button";
+      remove.setAttribute("aria-label","حذف من لوحة الأحلام");
+      remove.addEventListener("click", function(){
+        dreamItems.splice(idx,1); renderDreamBoard();
+      });
+      meta.appendChild(area); meta.appendChild(remove);
+      cap.appendChild(meta);
+      card.appendChild(cap);
+      dreamGrid.appendChild(card);
+    });
+  }
+
+  function shrinkImage(file, done){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var max = 900, scale = Math.min(1, max / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        done(canvas.toDataURL("image/jpeg",0.85));
+      };
+      img.onerror = function(){ done(null); };
+      img.src = reader.result;
+    };
+    reader.onerror = function(){ done(null); };
+    reader.readAsDataURL(file);
+  }
+
+  function addDreamPhotos(files){
+    var images = Array.prototype.filter.call(files, function(f){
+      return f.type && f.type.indexOf("image/") === 0;
+    });
+    if(!images.length){ toast("اختاري صور من تلفونك 📷"); return; }
+    var room = DREAM_MAX - dreamItems.length;
+    if(room <= 0){ toast("لوحتك مليانة — " + DREAM_MAX + " كحد أقصى 🌸"); return; }
+    if(images.length > room){
+      toast("أضفنا أول " + room + " بس — لوحتك بتاخد " + DREAM_MAX + " كحد أقصى");
+      images = images.slice(0, room);
+    }
+    var pending = images.length;
+    images.forEach(function(file){
+      shrinkImage(file, function(src){
+        if(src) dreamItems.push({type:"photo", src:src, caption:"", area:"عام"});
+        pending--;
+        if(pending === 0){
+          renderDreamBoard();
+          toast("اتضافت صورك للوحة أحلامك ✨ اكتبي كلمة تحت كل صورة");
+        }
+      });
+    });
+  }
+
+  document.getElementById("dream-add-photos").addEventListener("click", function(){ dreamFile.click(); });
+  dreamFile.addEventListener("change", function(){
+    if(dreamFile.files.length) addDreamPhotos(dreamFile.files);
+    dreamFile.value = "";
+  });
+  document.getElementById("dream-add-text").addEventListener("click", function(){
+    if(dreamItems.length >= DREAM_MAX){ toast("لوحتك مليانة — " + DREAM_MAX + " كحد أقصى 🌸"); return; }
+    dreamItems.push({type:"text", text:"", area:"عام"});
+    renderDreamBoard();
+    var areas = dreamGrid.querySelectorAll(".dream-text textarea");
+    if(areas.length) areas[areas.length-1].focus();
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    dreamEmpty.addEventListener(ev, function(e){ e.preventDefault(); dreamEmpty.classList.add("dragging"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    dreamEmpty.addEventListener(ev, function(e){ e.preventDefault(); dreamEmpty.classList.remove("dragging"); });
+  });
+  dreamEmpty.addEventListener("drop", function(e){
+    if(e.dataTransfer && e.dataTransfer.files.length) addDreamPhotos(e.dataTransfer.files);
+  });
+
+  document.getElementById("dream-download").addEventListener("click", function(){
+    if(!dreamItems.length){ toast("أضيفي صورة أو بطاقة أولاً عشان تنزّلي لوحتك 🌸"); return; }
+    var W = 1080, H = 1350, pad = 56, headerH = 190, gap = 24;
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    var grad = ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,"#3a1249"); grad.addColorStop(.55,"#6d2a7d"); grad.addColorStop(1,"#c94f7c");
+    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+    ctx.textAlign = "center"; ctx.direction = "rtl";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 64px Cairo, sans-serif";
+    ctx.fillText("لوحة أحلامي 2027 ✨", W/2, 105);
+    var name = (document.querySelector('[data-field="name"]').value || "").trim();
+    var word = (document.querySelector('[data-field="word"]').value || "").trim();
+    var sub = [name, word ? "كلمة عامي: " + word : ""].filter(Boolean).join(" · ");
+    if(sub){
+      ctx.font = "700 34px Cairo, sans-serif";
+      ctx.fillStyle = "#ffe9a8";
+      ctx.fillText(sub, W/2, 158);
+    }
+    var n = dreamItems.length;
+    var cols = n === 1 ? 1 : (n <= 4 ? 2 : 3);
+    var rows = Math.ceil(n / cols);
+    var cellW = (W - pad*2 - gap*(cols-1)) / cols;
+    var cellH = (H - headerH - pad - gap*(rows-1)) / rows;
+    var loaded = 0;
+    function finish(){
+      canvas.toBlob(function(blob){
+        if(!blob){ toast("ما قدرنا نجهّز الصورة — جرّبي تاني"); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "لوحة-أحلامي-2027.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+        toast("نزلت لوحة أحلامك كصورة ✨ خليها خلفية تلفونك");
+      }, "image/png");
+    }
+    dreamItems.forEach(function(item, i){
+      var x = pad + (i % cols) * (cellW + gap);
+      var y = headerH + Math.floor(i / cols) * (cellH + gap);
+      function frame(draw){
+        ctx.save();
+        ctx.beginPath();
+        if(ctx.roundRect) ctx.roundRect(x,y,cellW,cellH,18); else ctx.rect(x,y,cellW,cellH);
+        ctx.clip();
+        draw();
+        ctx.restore();
+        loaded++;
+        if(loaded === n) finish();
+      }
+      if(item.type === "text"){
+        frame(function(){
+          var g2 = ctx.createLinearGradient(x,y,x+cellW,y+cellH);
+          g2.addColorStop(0,"#fdeef4"); g2.addColorStop(1,"#fdf3d7");
+          ctx.fillStyle = g2; ctx.fillRect(x,y,cellW,cellH);
+          ctx.fillStyle = "#4a1d5c";
+          ctx.font = "900 40px Cairo, sans-serif";
+          var words = (item.text || "حلمي").split(/\s+/), lines = [], line = "";
+          words.forEach(function(w){
+            if(ctx.measureText(line + " " + w).width > cellW - 48 && line){ lines.push(line); line = w; }
+            else line = line ? line + " " + w : w;
+          });
+          if(line) lines.push(line);
+          lines.slice(0,6).forEach(function(l, li){
+            ctx.fillText(l, x + cellW/2, y + cellH/2 + (li - (Math.min(lines.length,6)-1)/2) * 52 + 14);
+          });
+        });
+      } else {
+        var img = new Image();
+        img.onload = function(){
+          frame(function(){
+            var scale = Math.max(cellW / img.width, cellH / img.height);
+            var dw = img.width * scale, dh = img.height * scale;
+            ctx.drawImage(img, x + (cellW-dw)/2, y + (cellH-dh)/2, dw, dh);
+            if(item.caption){
+              ctx.fillStyle = "rgba(44,20,51,.62)";
+              ctx.fillRect(x, y + cellH - 58, cellW, 58);
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "800 30px Cairo, sans-serif";
+              ctx.fillText(item.caption, x + cellW/2, y + cellH - 20, cellW - 32);
+            }
+          });
+        };
+        img.onerror = function(){ frame(function(){ ctx.fillStyle = "#f4ebfb"; ctx.fillRect(x,y,cellW,cellH); }); };
+        img.src = item.src;
+      }
+    });
+  });
+  renderDreamBoard();
+
+  /* ---------- quarter months ---------- */
+  var monthsBox = document.getElementById("months");
+  MONTHS.forEach(function(m){
+    var card = el("div","month " + m.cls);
+    card.appendChild(el("h3",null,m.name + " 2027"));
+    function addField(labelText, fieldName, placeholder){
+      var f = el("div","field");
+      var l = el("label",null,labelText);
+      l.htmlFor = "q-" + m.key + "-" + fieldName;
+      var ta = document.createElement("textarea");
+      ta.id = "q-" + m.key + "-" + fieldName;
+      ta.setAttribute("data-field","quarter." + m.key + "." + fieldName);
+      ta.placeholder = placeholder;
+      f.appendChild(l); f.appendChild(ta);
+      card.appendChild(f);
+    }
+    addField("تركيز الشهر","focus","كلمة أو جملة واحدة لتركيزك");
+    addField("أولوياتي الثلاث","priorities","1) …\n2) …\n3) …");
+    addField("عادة أبنيها","habit","عادة صغيرة يومية أو أسبوعية");
+    monthsBox.appendChild(card);
+  });
+
+  /* ---------- monthly follow-up ---------- */
+  var followsBox = document.getElementById("follows");
+  MONTHS.forEach(function(m){
+    var box = el("div","follow");
+    box.appendChild(el("h3",null,"متابعة " + m.name));
+    var grid = el("div","grid2");
+    var statusField = el("div","field");
+    var sl = el("label",null,"حالة الشهر"); sl.htmlFor = "fu-" + m.key + "-status";
+    var status = document.createElement("select");
+    status.id = "fu-" + m.key + "-status";
+    status.setAttribute("data-field","follow." + m.key + ".status");
+    ["لسه ما بدأ","جارية","أنجزت أغلب خطتي","أحتاج أعدّل الخطة"].forEach(function(s){
+      var o = el("option",null,s); o.value = s; status.appendChild(o);
+    });
+    statusField.appendChild(sl); statusField.appendChild(status);
+    grid.appendChild(statusField);
+
+    var progField = el("div","field slider-row");
+    var pl = el("label");
+    pl.appendChild(el("span",null,"تقدم الشهر"));
+    var pout = el("output",null,"0%"); pout.id = "fu-out-" + m.key;
+    pl.appendChild(pout);
+    var prog = document.createElement("input");
+    prog.type = "range"; prog.min = "0"; prog.max = "100"; prog.step = "5"; prog.value = "0";
+    prog.id = "fu-" + m.key + "-progress";
+    prog.setAttribute("data-field","follow." + m.key + ".progress");
+    prog.setAttribute("aria-label","تقدم شهر " + m.name);
+    prog.addEventListener("input", function(){ pout.textContent = prog.value + "%"; });
+    progField.appendChild(pl); progField.appendChild(prog);
+    grid.appendChild(progField);
+
+    [["win","إنجاز أحتفل بيه 🎉","حاجة عملتيها وفخورة بيها"],
+     ["lesson","درس الشهر","شنو تعلمتي عن نفسك؟"],
+     ["next","خطوتي الجاية","أهم خطوة للشهر البعده"]].forEach(function(cfg){
+      var f = el("div","field");
+      var l = el("label",null,cfg[1]); l.htmlFor = "fu-" + m.key + "-" + cfg[0];
+      var ta = document.createElement("textarea");
+      ta.id = "fu-" + m.key + "-" + cfg[0];
+      ta.setAttribute("data-field","follow." + m.key + "." + cfg[0]);
+      ta.placeholder = cfg[2];
+      f.appendChild(l); f.appendChild(ta);
+      grid.appendChild(f);
+    });
+    box.appendChild(grid);
+    followsBox.appendChild(box);
+  });
+
+  /* ---------- stats ---------- */
+  function updateStats(){
+    var avg = wheelValues.reduce(function(a,b){return a+b;},0) / wheelValues.length;
+    document.getElementById("stat-wheel").textContent = avg.toFixed(1) + "/10";
+    var minVal = Math.min.apply(null,wheelValues);
+    var minAreas = AREAS.filter(function(a,i){ return wheelValues[i] === minVal; });
+    document.getElementById("stat-focus").textContent =
+      minAreas.length === AREAS.length ? "قيّمي مجالاتك" :
+      minAreas.length > 1 ? minAreas.length + " مجالات متساوية" : minAreas[0];
+    var goals = goalsList.querySelectorAll(".goal");
+    var filled = 0, progSum = 0;
+    goals.forEach(function(g){
+      if(g.querySelector(".g-title").value.trim()){
+        filled++;
+        progSum += parseInt(g.querySelector(".g-progress").value,10) || 0;
+      }
+    });
+    document.getElementById("stat-goals").textContent = filled;
+    document.getElementById("stat-progress").textContent =
+      (filled ? Math.round(progSum/filled) : 0) + "%";
+  }
+
+  /* ---------- collect / apply ---------- */
+  function setPath(obj, path, value){
+    var parts = path.split("."), cur = obj;
+    for(var i=0;i<parts.length-1;i++){
+      if(!cur[parts[i]]) cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length-1]] = value;
+  }
+  function getPath(obj, path){
+    return path.split(".").reduce(function(cur,k){
+      return (cur && typeof cur === "object") ? cur[k] : undefined;
+    }, obj);
+  }
+  function collect(){
+    var data = { app:"mtb-lbnt", version:2, savedAt:new Date().toISOString(), fields:{}, wheel:{}, goals:[], dreamBoard:dreamItems };
+    document.querySelectorAll("[data-field]").forEach(function(input){
+      setPath(data.fields, input.getAttribute("data-field"), input.value);
+    });
+    AREAS.forEach(function(area,i){ data.wheel[area] = wheelValues[i]; });
+    goalsList.querySelectorAll(".goal").forEach(function(g){
+      data.goals.push({
+        title:g.querySelector(".g-title").value,
+        area:g.querySelector(".g-area").value,
+        measure:g.querySelector(".g-measure").value,
+        deadline:g.querySelector(".g-deadline").value,
+        why:g.querySelector(".g-why").value,
+        step:g.querySelector(".g-step").value,
+        progress:parseInt(g.querySelector(".g-progress").value,10) || 0
+      });
+    });
+    return data;
+  }
+  function apply(data){
+    if(!data || data.app !== "mtb-lbnt" || !data.fields) throw new Error("bad file");
+    document.querySelectorAll("[data-field]").forEach(function(input){
+      var v = getPath(data.fields, input.getAttribute("data-field"));
+      if(v != null) input.value = v;
+      if(input.type === "range") input.dispatchEvent(new Event("input"));
+    });
+    if(data.wheel){
+      AREAS.forEach(function(area,i){
+        var v = parseInt(data.wheel[area],10);
+        if(v >= 1 && v <= 10){
+          wheelValues[i] = v;
+          document.getElementById("wheel-" + i).value = v;
+          document.getElementById("wheel-out-" + i).textContent = v;
+        }
+      });
+    }
+    dreamItems = (Array.isArray(data.dreamBoard) ? data.dreamBoard : []).filter(function(item){
+      return item && ((item.type === "photo" && typeof item.src === "string" && item.src.indexOf("data:image/") === 0) ||
+                      (item.type === "text" && typeof item.text === "string"));
+    }).slice(0, DREAM_MAX);
+    renderDreamBoard();
+    goalsList.innerHTML = "";
+    var goals = (Array.isArray(data.goals) && data.goals.length) ? data.goals : [{}];
+    goals.forEach(function(g){ makeGoal(g); });
+    drawWheel(); updateStats();
+  }
+
+  function summaryText(){
+    var d = collect(), f = d.fields, lines = [];
+    lines.push("🌸 خطتي الشخصية لعام 2027");
+    if(f.name) lines.push("الاسم: " + f.name);
+    if(f.word) lines.push("كلمة العام: " + f.word);
+    if(f.intention) lines.push("نيتي: " + f.intention);
+    lines.push("");
+    lines.push("— تقييم 2026 —");
+    if(f.reviewProud) lines.push("أفتخر بـ: " + f.reviewProud);
+    if(f.reviewLessons) lines.push("تعلمت: " + f.reviewLessons);
+    if(f.reviewLetGo) lines.push("أترك وراي: " + f.reviewLetGo);
+    if(f.reviewGrateful) lines.push("ممتنة لـ: " + f.reviewGrateful);
+    lines.push("");
+    lines.push("— عجلة النجاح —");
+    AREAS.forEach(function(a){ lines.push(a + ": " + d.wheel[a] + "/10"); });
+    lines.push("");
+    lines.push("— أهدافي SMART —");
+    d.goals.filter(function(g){return g.title.trim();}).forEach(function(g,i){
+      lines.push((i+1) + ". " + g.title + " (" + g.area + ") — تقدمي " + g.progress + "%");
+      if(g.measure) lines.push("   القياس: " + g.measure);
+      if(g.deadline) lines.push("   الموعد: " + g.deadline);
+      if(g.why) lines.push("   ليه مهم: " + g.why);
+      if(g.step) lines.push("   أول خطوة: " + g.step);
+    });
+    if(d.dreamBoard && d.dreamBoard.length){
+      lines.push("");
+      lines.push("— لوحة أحلامي 2027 —");
+      d.dreamBoard.forEach(function(item){
+        var label = item.type === "text" ? item.text : item.caption;
+        if(label) lines.push("✨ " + label + (item.area && item.area !== "عام" ? " (" + item.area + ")" : ""));
+      });
+    }
+    lines.push("");
+    lines.push("— مخطط الربع الأول —");
+    MONTHS.forEach(function(m){
+      var q = (f.quarter && f.quarter[m.key]) || {};
+      lines.push(m.name + ": " + (q.focus || ""));
+      if(q.priorities) lines.push("   أولوياتي: " + q.priorities.replace(/\n/g," · "));
+      if(q.habit) lines.push("   عادتي: " + q.habit);
+    });
+    lines.push("");
+    lines.push("— المتابعة الشهرية —");
+    MONTHS.forEach(function(m){
+      var fu = (f.follow && f.follow[m.key]) || {};
+      lines.push(m.name + ": " + (fu.status || "") + " — تقدمي " + (fu.progress || 0) + "%");
+      if(fu.win) lines.push("   إنجازي: " + fu.win);
+      if(fu.lesson) lines.push("   درسي: " + fu.lesson);
+      if(fu.next) lines.push("   خطوتي الجاية: " + fu.next);
+    });
+    return lines.join("\n");
+  }
+
+  function download(filename, content, type){
+    var blob = new Blob([content], {type:type});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+  function fileBase(){
+    var name = (document.querySelector('[data-field="name"]').value || "").trim();
+    return "خطتي-2027" + (name ? "-" + name.replace(/\s+/g,"-") : "");
+  }
+
+  /* ---------- summary card as an image ---------- */
+  function cardDate(){
+    var d = new Date();
+    var months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+  function wrapText(ctx, text, maxW){
+    var words = String(text).split(/\s+/), lines = [], cur = "";
+    for(var i=0;i<words.length;i++){
+      var t = cur ? cur + " " + words[i] : words[i];
+      if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = words[i]; }
+      else { cur = t; }
+    }
+    if(cur) lines.push(cur);
+    return lines;
+  }
+  function fitLine(ctx, text, maxW){
+    var t = String(text);
+    if(ctx.measureText(t).width <= maxW) return t;
+    while(t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+    return t + "…";
+  }
+  function rrect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawCover(ctx, im, x, y, w, h, r){
+    ctx.save();
+    rrect(ctx, x, y, w, h, r); ctx.clip();
+    var s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+    var dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 2;
+    rrect(ctx, x, y, w, h, r); ctx.stroke();
+  }
+  function loadCardPhoto(src){
+    return new Promise(function(res){
+      if(!src || typeof src !== "string") return res(null);
+      var im = new Image();
+      im.onload = function(){ res(im); };
+      im.onerror = function(){ res(null); };
+      im.src = src;
+    });
+  }
+  function paintCard(photos){
+    var d = collect(), f = d.fields;
+    var W = 1080, H = 1920, M = 80;
+    var hasPhotos = photos.length > 0;
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var c = cv.getContext("2d");
+    var FAM = '"Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
+    function setFont(w, size){ c.font = w + " " + size + "px " + FAM; }
+    if("direction" in c) c.direction = "rtl";
+
+    var bg = c.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#3b1250"); bg.addColorStop(0.55, "#5c1f6f"); bg.addColorStop(1, "#8c2f5e");
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.fillStyle = "rgba(255,255,255,.055)";
+    c.beginPath(); c.arc(900, 240, 320, 0, Math.PI*2); c.fill();
+    c.beginPath(); c.arc(120, 1600, 300, 0, Math.PI*2); c.fill();
+    c.strokeStyle = "rgba(232,193,90,.5)"; c.lineWidth = 3;
+    rrect(c, 26, 26, W-52, H-52, 42); c.stroke();
+
+    var name = (f.name || "").trim() || "خطتي";
+    var word = (f.word || "").trim();
+    c.textBaseline = "alphabetic";
+    c.textAlign = "right"; setFont(600, 34); c.fillStyle = "rgba(255,255,255,.72)";
+    c.fillText("خطتي الشخصية 2027", W - M, 138);
+    c.textAlign = "left"; setFont(400, 30); c.fillStyle = "rgba(255,255,255,.55)";
+    c.fillText(cardDate(), M, 138);
+    c.textAlign = "right"; setFont(900, 96); c.fillStyle = "#ffffff";
+    c.fillText(fitLine(c, name, W - 2*M), W - M, 252);
+    if(word){ setFont(600, 40); c.fillStyle = "#ffd9e6"; c.fillText(fitLine(c, "كلمة عامي: " + word, W - 2*M), W - M, 322); }
+
+    var cx = W/2, cy = hasPhotos ? 560 : 600, R = hasPhotos ? 160 : 192;
+    c.strokeStyle = "rgba(255,255,255,.16)"; c.lineWidth = 2;
+    [1, .75, .5, .25].forEach(function(k){ c.beginPath(); c.arc(cx, cy, R*k, 0, Math.PI*2); c.stroke(); });
+    for(var i=0;i<AREAS.length;i++){
+      var a = (Math.PI*2*i/AREAS.length) - Math.PI/2;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + R*Math.cos(a), cy + R*Math.sin(a)); c.stroke();
+    }
+    var pts = AREAS.map(function(area, i){
+      var ang = (Math.PI*2*i/AREAS.length) - Math.PI/2;
+      var v = Math.max(1, Math.min(10, d.wheel[area] || 5));
+      return [cx + (R*v/10)*Math.cos(ang), cy + (R*v/10)*Math.sin(ang)];
+    });
+    c.beginPath();
+    pts.forEach(function(pt, i){ if(i) c.lineTo(pt[0], pt[1]); else c.moveTo(pt[0], pt[1]); });
+    c.closePath();
+    c.fillStyle = "rgba(240,139,176,.55)"; c.fill();
+    c.strokeStyle = "#ffd9e6"; c.lineWidth = 4; c.stroke();
+    c.fillStyle = "#ffffff";
+    pts.forEach(function(pt){ c.beginPath(); c.arc(pt[0], pt[1], 7, 0, Math.PI*2); c.fill(); });
+
+    var weakName = AREAS[0], weakVal = 11;
+    AREAS.forEach(function(area){ var v = d.wheel[area] || 0; if(v < weakVal){ weakVal = v; weakName = area; } });
+    var weakY = cy + R + 74;
+    c.textAlign = "center"; setFont(600, 38); c.fillStyle = "#ffd98a";
+    c.fillText("أضعف مجال عندي: " + weakName + " · " + weakVal + "/10", cx, weakY);
+
+    var goals = d.goals.filter(function(g){ return (g.title || "").trim(); }).slice(0, 3);
+    var y = weakY + 88;
+    c.textAlign = "right"; setFont(800, 44); c.fillStyle = "#ffffff";
+    c.fillText("أهدافي", W - M, y);
+    c.textAlign = "left"; setFont(500, 28); c.fillStyle = "rgba(255,255,255,.55)";
+    c.fillText(goals.length === 1 ? "هدف واحد" : (goals.length === 2 ? "هدفان" : goals.length + " أهداف"), M, y);
+    y += 40;
+    c.strokeStyle = "rgba(255,255,255,.14)"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(M, y); c.lineTo(W - M, y); c.stroke();
+    y += 56;
+
+    var barW = W - 2*M - 110;
+    var rowH = hasPhotos ? (goals.length >= 3 ? 128 : 150) : (goals.length >= 3 ? 152 : 210);
+    goals.forEach(function(g, gi){
+      var top = y + gi*rowH;
+      c.textAlign = "right"; setFont(700, 40); c.fillStyle = "#ffffff";
+      c.fillText(fitLine(c, g.title.trim(), W - 2*M - 10), W - M, top + 38);
+      var meta = g.area || "";
+      if(g.deadline) meta += (meta ? " · " : "") + "الموعد " + g.deadline;
+      setFont(500, 27); c.fillStyle = "rgba(255,255,255,.62)";
+      c.fillText(fitLine(c, meta, W - 2*M - 120), W - M, top + 78);
+      var barY = top + 96;
+      rrect(c, W - M - barW, barY, barW, 16, 8); c.fillStyle = "rgba(255,255,255,.16)"; c.fill();
+      var pct = Math.max(0, Math.min(100, g.progress || 0));
+      if(pct > 0){
+        var grad = c.createLinearGradient(W - M - barW, 0, W - M, 0);
+        grad.addColorStop(0, "#f0b46a"); grad.addColorStop(1, "#f08bb0");
+        rrect(c, W - M - barW*(pct/100), barY, barW*(pct/100), 16, 8); c.fillStyle = grad; c.fill();
+      }
+      c.textAlign = "left"; setFont(700, 30); c.fillStyle = "#ffd9e6";
+      c.fillText(pct + "%", M, barY + 15);
+      c.textAlign = "right";
+    });
+    y = y + goals.length*rowH;
+
+    if(hasPhotos){
+      var gap = 18;
+      var tileW = (W - 2*M - gap*(photos.length-1)) / photos.length;
+      var tileH = 190;
+      var bandTop = y + 20;
+      c.textAlign = "right"; setFont(600, 30); c.fillStyle = "rgba(255,255,255,.62)";
+      c.fillText("من لوحة أحلامي", W - M, bandTop - 10);
+      photos.forEach(function(ph, i){
+        var tx = W - M - tileW - i*(tileW + gap);
+        drawCover(c, ph.im, tx, bandTop, tileW, tileH, 18);
+        if(ph.caption){
+          c.textAlign = "center"; setFont(500, 26); c.fillStyle = "rgba(255,255,255,.75)";
+          c.fillText(fitLine(c, ph.caption, tileW - 8), tx + tileW/2, bandTop + tileH + 30);
+        }
+      });
+      y = bandTop + tileH + 40;
+    }
+
+    var rev = (f.reviewProud || f.reviewLessons || f.reviewGrateful || "").trim();
+    if(rev){
+      setFont(600, 44); c.fillStyle = "#ffffff";
+      var rl = wrapText(c, rev, W - 2*M - 80);
+      if(hasPhotos) rl = rl.slice(0, 1);
+      rl = rl.slice(0, 2);
+      var boxH = 74 + rl.length*56 + 26;
+      var boxY = Math.min(y + 34, H - 150 - boxH);
+      boxY = Math.max(boxY, y + 24);
+      rrect(c, M, boxY, W - 2*M, boxH, 28); c.fillStyle = "rgba(255,255,255,.08)"; c.fill();
+      c.textAlign = "right"; setFont(500, 26); c.fillStyle = "rgba(255,255,255,.6)";
+      c.fillText("من تقييم 2026", W - M - 40, boxY + 54);
+      setFont(600, 44); c.fillStyle = "#ffffff";
+      var ty = boxY + 122;
+      rl.forEach(function(ln){ c.fillText("«" + ln + "»", W - M - 40, ty); ty += 56; });
+    }
+
+    c.textAlign = "center"; setFont(500, 28); c.fillStyle = "rgba(255,255,255,.5)";
+    c.fillText("خطتي 2027 · " + name, W/2, H - 92);
+    return cv;
+  }
+  function drawPlanCard(){
+    var board = (collect().dreamBoard || []).filter(function(it){
+      return it && it.type === "photo" && it.src;
+    }).slice(0, 3);
+    if(!board.length) return Promise.resolve(paintCard([]));
+    return Promise.all(board.map(function(it){ return loadCardPhoto(it.src); })).then(function(imgs){
+      var photos = [];
+      imgs.forEach(function(im, i){
+        if(im && im.naturalWidth) photos.push({ im: im, caption: (board[i].caption || "").trim() });
+      });
+      return paintCard(photos);
+    });
+  }
+  document.getElementById("download-image").addEventListener("click", function(){
+    toast("بنجهّز صورتك…");
+    drawPlanCard().then(function(cv){
+      if(!cv || !cv.toBlob){ toast("المتصفح ما بيدعم الصورة — نزّلي ملف خطتك بدلاً عنها"); return; }
+      cv.toBlob(function(blob){
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = fileBase() + "-ملخص.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+        toast("ملخصك بقى صورة 🖼️ احفظيه أو ابعتيها");
+      }, "image/png");
+    }).catch(function(){ toast("ما قدرناش نجهّز الصورة — جرّبي تاني"); });
+  });
+
+  document.getElementById("download-json").addEventListener("click", function(){
+    download(fileBase() + ".json", JSON.stringify(collect(), null, 2), "application/json");
+    toast("نزل ملف خطتك ✅ احفظيه عندك للمتابعة");
+  });
+  document.getElementById("download-txt").addEventListener("click", function(){
+    download(fileBase() + ".txt", summaryText(), "text/plain;charset=utf-8");
+    toast("نزل ملخص خطتك ✅");
+  });
+  document.getElementById("copy-summary").addEventListener("click", function(){
+    var text = summaryText();
+    function done(){ toast("اتنسخ ملخص خطتك ✅ الصقيه وين ما تحبي"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ toast("النسخ ما اشتغل — نزّلي الملخص النصي بدلاً عنه"); }
+      ta.remove();
+    }
+  });
+
+  var importFile = document.getElementById("import-file");
+  document.getElementById("import-btn").addEventListener("click", function(){ importFile.click(); });
+  importFile.addEventListener("change", function(){
+    var file = importFile.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        apply(JSON.parse(reader.result));
+        toast("رجعت خطتك ✅ كمّلي متابعتك");
+        document.getElementById("follow").scrollIntoView({behavior:"smooth"});
+      }catch(e){
+        toast("الملف ده ما ملف خطة صحيح — اختاري الملف اللي نزلتيه من هنا");
+      }
+      importFile.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+
+  /* =====================================================================
+     إضافات «خطتي 2027»: حفظ تلقائي على جهازها + التقويم
+     ===================================================================== */
+
+  /* ---------- إعداد Google Tasks: المكان الوحيد اللي بيتغيّر ----------
+     حط هنا الـ OAuth Client ID (نوع Web application) من Google Cloud Console،
+     وأضف نفس اللينك اللي الصفحة شغالة عليه في Authorized JavaScript origins.
+     طول ما المكان ده فاضي، زر Tasks بيشرح اللي ناقص وما بيعملش أي حاجة. */
+  var GOOGLE = {
+    clientId: "1095403542078-8pe1p9lg5ntdbiiktb9fmgv1rfo6hh8q.apps.googleusercontent.com",
+    scope: "https://www.googleapis.com/auth/tasks",
+    listName: "خطتي 2027"
+  };
+
+  var LS_KEY = "khotaty2027.plan.v1";
+  var applying = false, localTimer = null, lastLocalAt = null, saveState = "ok";
+
+  function enc(str){ return new TextEncoder().encode(str); }
+  function timeLabel(d){
+    if(!d) return "";
+    return ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2);
+  }
+
+  /* ---------- 1) شريط الحالة ---------- */
+  function setChip(){
+    var chip = document.getElementById("save-chip");
+    var txt = document.getElementById("save-text");
+    if(!chip || !txt) return;
+    chip.className = "save-chip";
+    if(saveState === "busy"){ chip.className = "save-chip busy"; txt.textContent = "بيتحفظ…"; return; }
+    if(saveState === "quota"){
+      chip.className = "save-chip bad";
+      txt.textContent = "مساحة المتصفح اتمتلت — نزّلي نسخة من خطتك";
+      return;
+    }
+    txt.textContent = lastLocalAt
+      ? "محفوظ على جهازك · " + timeLabel(lastLocalAt)
+      : "الحفظ التلقائي شغّال";
+  }
+
+  /* ---------- 2) الحفظ على جهازها ---------- */
+  function saveLocalNow(){
+    if(applying) return;
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify(collect()));
+      lastLocalAt = new Date();
+      saveState = "ok";
+    }catch(e){
+      saveState = "quota";
+    }
+    setChip();
+  }
+  function scheduleSave(){
+    if(applying) return;
+    saveState = "busy";
+    setChip();
+    clearTimeout(localTimer);
+    localTimer = setTimeout(saveLocalNow, 600);
+  }
+
+  /* ---------- 3) التقويم ---------- */
+  var MONTH_NAMES = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var Q_KEYS = ["jan","feb","mar"];
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function dashDate(d){ return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); }
+  function compactDate(s){ return String(s).replace(/-/g,""); }
+  function nextDayCompact(s){
+    var p = s.split("-");
+    var d = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+    d.setDate(d.getDate()+1);
+    return compactDate(dashDate(d));
+  }
+  function hhmmss(t){
+    var p = String(t || "20:00").split(":");
+    var h = parseInt(p[0],10), mi = parseInt(p[1],10);
+    if(isNaN(h)) h = 20;
+    if(isNaN(mi)) mi = 0;
+    return pad2(h) + pad2(mi) + "00";
+  }
+  function plusHour(t){
+    var p = String(t || "20:00").split(":");
+    var h = parseInt(p[0],10), mi = parseInt(p[1],10);
+    if(isNaN(h)) h = 20;
+    if(isNaN(mi)) mi = 0;
+    return pad2((h + 1) % 24) + pad2(mi) + "00";
+  }
+  function reminderTime(){
+    var box = document.getElementById("cal-time");
+    return (box && box.value) ? box.value : "20:00";
+  }
+  function planEvents(){
+    var d = collect(), f = d.fields || {};
+    var time = reminderTime();
+    var evts = [];
+    evts.push({
+      kind:"year", allDay:true, date:"2027-01-01",
+      title:"بداية سنتي 2027 🌸",
+      desc:"أول يوم في 2027. كلمة عامي: " + ((f.word||"").trim() || "—") + " · نيّتي: " + ((f.intention||"").trim() || "—")
+    });
+    var goals = (d.goals || []).filter(function(g){ return (g.title||"").trim(); });
+    goals.forEach(function(g){
+      var dl = (g.deadline && /^\d{4}-\d{2}-\d{2}$/.test(g.deadline)) ? g.deadline : "2027-12-31";
+      evts.push({
+        kind:"goal", date:dl, time:time,
+        title:"موعد هدفي: " + g.title.trim(),
+        desc:[ "المجال: " + (g.area||"—"),
+               "القياس: " + ((g.measure||"").trim() || "—"),
+               "تقدمي: " + (g.progress||0) + "%",
+               "أول خطوة: " + ((g.step||"").trim() || "—") ].join("\n")
+      });
+    });
+    for(var m = 1; m <= 12; m++){
+      var last = new Date(2027, m, 0);
+      var q = (f.quarter || {})[Q_KEYS[m-1]];
+      var desc = "آخر " + MONTH_NAMES[m-1] + " — وقفة صغيرة: شنو مشي كويس؟ وشنو حتعدّلي؟";
+      if(q && ((q.focus||"").trim() || (q.priorities||"").trim())){
+        desc += "\nتركيز الشهر: " + ((q.focus||"").trim() || "—");
+        if((q.priorities||"").trim()) desc += "\nأولوياتي: " + q.priorities.trim().replace(/\n+/g," · ");
+      }
+      evts.push({
+        kind:"month", date:dashDate(last), time:time,
+        title:"نهاية " + MONTH_NAMES[m-1] + ": وقفة متابعة 🌸",
+        desc: desc
+      });
+    }
+    return evts;
+  }
+  function icsEscape(s){
+    return String(s == null ? "" : s)
+      .replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,")
+      .replace(/\r?\n/g,"\\n");
+  }
+  function foldLine(line){
+    var limit = 73, out = [], cur = "", bytes = 0;
+    for(var i = 0; i < line.length; i++){
+      var ch = line.charAt(i);
+      var b = enc(ch).length;
+      if(bytes + b > limit){ out.push(cur); cur = " " + ch; bytes = 1 + b; }
+      else { cur += ch; bytes += b; }
+    }
+    out.push(cur);
+    return out.join("\r\n");
+  }
+  function icsStamp(){
+    var d = new Date();
+    return d.getUTCFullYear() + pad2(d.getUTCMonth()+1) + pad2(d.getUTCDate()) + "T" +
+      pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + "Z";
+  }
+  function buildICS(evts){
+    var stamp = icsStamp(), name = (collect().fields.name || "").trim();
+    var L = [];
+    L.push("BEGIN:VCALENDAR");
+    L.push("VERSION:2.0");
+    L.push("PRODID:-//Khotaty 2027//AR//");
+    L.push("CALSCALE:GREGORIAN");
+    L.push("METHOD:PUBLISH");
+    L.push("X-WR-CALNAME:" + icsEscape("خطتي 2027" + (name ? " — " + name : "")));
+    L.push("X-WR-TIMEZONE:Africa/Cairo");
+    evts.forEach(function(e, i){
+      L.push("BEGIN:VEVENT");
+      L.push("UID:khotaty2027-" + e.kind + "-" + i + "-" + compactDate(e.date) + "@khotaty2027");
+      L.push("DTSTAMP:" + stamp);
+      if(e.allDay){
+        L.push("DTSTART;VALUE=DATE:" + compactDate(e.date));
+        L.push("DTEND;VALUE=DATE:" + nextDayCompact(e.date));
+      } else {
+        L.push("DTSTART:" + compactDate(e.date) + "T" + hhmmss(e.time));
+        L.push("DTEND:" + compactDate(e.date) + "T" + plusHour(e.time));
+      }
+      L.push("SUMMARY:" + icsEscape(e.title));
+      L.push("DESCRIPTION:" + icsEscape(e.desc));
+      L.push("CATEGORIES:" + icsEscape("خطتي 2027"));
+      L.push("TRANSP:TRANSPARENT");
+      if(!e.allDay){
+        L.push("BEGIN:VALARM");
+        L.push("TRIGGER:PT0M");
+        L.push("ACTION:DISPLAY");
+        L.push("DESCRIPTION:" + icsEscape(e.title));
+        L.push("END:VALARM");
+      }
+      L.push("END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    return L.map(foldLine).join("\r\n") + "\r\n";
+  }
+  function gcalLink(e){
+    var base = "https://calendar.google.com/calendar/render?action=TEMPLATE";
+    var dates, ctz = "";
+    if(e.allDay){
+      dates = compactDate(e.date) + "/" + nextDayCompact(e.date);
+    } else {
+      dates = compactDate(e.date) + "T" + hhmmss(e.time) + "/" + compactDate(e.date) + "T" + plusHour(e.time);
+      ctz = "&ctz=Africa/Cairo";
+    }
+    return base + "&text=" + encodeURIComponent(e.title) + "&dates=" + dates + ctz +
+      "&details=" + encodeURIComponent(e.desc);
+  }
+  function evtRow(e){
+    var row = el("div","evt");
+    var p = e.date.split("-");
+    var when = e.allDay
+      ? parseInt(p[2],10) + " " + MONTH_NAMES[parseInt(p[1],10)-1]
+      : parseInt(p[2],10) + " " + MONTH_NAMES[parseInt(p[1],10)-1] + " · " + e.time;
+    row.appendChild(el("div","when",when));
+    var what = el("div","what");
+    what.appendChild(el("b",null,e.title));
+    var sub = e.desc.split("\n")[0];
+    if(sub) what.appendChild(el("span",null,sub));
+    row.appendChild(what);
+    var a = document.createElement("a");
+    a.className = "gcal";
+    a.href = gcalLink(e);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "لـ Google Calendar";
+    row.appendChild(a);
+    return row;
+  }
+  function renderCalendar(){
+    var box = document.getElementById("cal-events");
+    var summary = document.getElementById("cal-summary");
+    if(!box || !summary) return;
+    var evts = planEvents();
+    var goals = evts.filter(function(e){ return e.kind === "goal"; }).length;
+    summary.textContent = "بداية السنة + " + goals + " موعد هدف + 12 تذكير شهري · وقت التذكير " + reminderTime();
+    box.innerHTML = "";
+    evts.filter(function(e){ return e.kind !== "month"; }).forEach(function(e){ box.appendChild(evtRow(e)); });
+    var months = evts.filter(function(e){ return e.kind === "month"; });
+    if(months.length){
+      var det = document.createElement("details");
+      det.className = "months-more";
+      var sm = document.createElement("summary");
+      sm.textContent = "تذكيرات نهاية الشهور الـ12 (كل شهر في " + reminderTime() + ")";
+      det.appendChild(sm);
+      months.forEach(function(e){ det.appendChild(evtRow(e)); });
+      box.appendChild(det);
+    }
+  }
+  var calTimer = null;
+  function scheduleCalendar(){
+    if(!document.getElementById("cal-events")) return;
+    clearTimeout(calTimer);
+    calTimer = setTimeout(renderCalendar, 250);
+  }
+  function planBase(){
+    var name = (collect().fields.name || "").trim();
+    return "خطتي-2027" + (name ? "-" + name.replace(/\s+/g,"-") : "");
+  }
+  function driveNote(kind, text){
+    var box = document.getElementById("drive-note");
+    if(!box) return;
+    box.hidden = false;
+    box.className = "notice " + kind;
+    box.textContent = text;
+  }
+
+  /* ---------- 3b) Google Tasks ---------- */
+  function tasksNote(kind, text){
+    var box = document.getElementById("tasks-note");
+    if(!box) return;
+    box.hidden = false;
+    box.className = "notice " + kind;
+    box.textContent = text;
+  }
+  function loadGoogleScript(){
+    return new Promise(function(resolve, reject){
+      if(window.google && window.google.accounts && window.google.accounts.oauth2) return resolve();
+      var s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.defer = true;
+      s.onload = function(){ resolve(); };
+      s.onerror = function(){ reject(new Error("ما قدرناش نحمّل خدمة Google")); };
+      document.head.appendChild(s);
+    });
+  }
+  function googleAccessToken(){
+    return new Promise(function(resolve, reject){
+      loadGoogleScript().then(function(){
+        var client = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE.clientId,
+          scope: GOOGLE.scope,
+          callback: function(resp){
+            if(resp && resp.access_token) return resolve(resp.access_token);
+            var code = (resp && resp.error) || "";
+            if(code === "access_denied") return reject(new Error("ما اتاخدش إذن من Google. اضغطي الزر تاني واختاري حسابك ووافقي على الأذونات."));
+            if(code === "popup_closed" || code === "popup_closed_by_user") return reject(new Error("اتقفلت نافذة Google قبل ما تكمّلي. اضغطي الزر تاني."));
+            reject(new Error("Google ما رجّعش إذن (" + (code || "سبب غير معروف") + "). اضغطي الزر تاني."));
+          },
+          error_callback: function(err){
+            var t = (err && err.type) || "";
+            if(t === "popup_closed") return reject(new Error("اتقفلت نافذة Google قبل ما تكمّلي. اضغطي الزر تاني."));
+            if(t === "popup_failed_to_open") return reject(new Error("ما قدرناش نفتح نافذة Google. جرّبي من متصفح تاني."));
+            reject(new Error("Google رفض يفتح شاشة الدخول من العنوان ده. لازم الصفحة تتفتح من اللينك الرسمي بتاعها."));
+          }
+        });
+        client.requestAccessToken();
+      }).catch(reject);
+    });
+  }
+  function tasksBtnState(busy){
+    var b = document.getElementById("cal-tasks");
+    if(!b) return;
+    b.disabled = !!busy;
+    b.textContent = busy ? "بنجهّز أهدافك…" : "ضيفي أهدافي كتاسكات في Google Tasks";
+  }
+  function tasksFetch(url, opts, token, retried){
+    opts = opts || {};
+    var headers = {};
+    if(opts.headers){ for(var k in opts.headers) headers[k] = opts.headers[k]; }
+    headers["Authorization"] = "Bearer " + token;
+    var init = { method: opts.method || "GET", headers: headers };
+    if(opts.body) init.body = opts.body;
+    return fetch(url, init).then(function(r){
+      if(r.status === 401 && !retried){
+        tasksNote("info", "الجلسة انتهت — بنطلب إذن جديد من Google…");
+        return googleAccessToken().then(function(t){ return tasksFetch(url, opts, t, true); });
+      }
+      if(r.status === 401) throw new Error("Google رفض الجلسة. اضغطي الزر تاني وسجّلي دخول من جديد.");
+      return r;
+    });
+  }
+  function goalTasks(){
+    return (collect().goals || []).filter(function(g){ return (g.title||"").trim(); }).map(function(g){
+      var task = { title: g.title.trim(), notes: [
+        "المجال: " + (g.area || "—"),
+        "القياس: " + ((g.measure||"").trim() || "—"),
+        "ليه مهم: " + ((g.why||"").trim() || "—"),
+        "أول خطوة: " + ((g.step||"").trim() || "—"),
+        "تقدمي: " + (g.progress||0) + "%"
+      ].join("\n") };
+      if(g.deadline && /^\d{4}-\d{2}-\d{2}$/.test(g.deadline)) task.due = g.deadline + "T00:00:00.000Z";
+      return task;
+    });
+  }
+  function pushGoalsToTasks(){
+    if(!GOOGLE.clientId){
+      tasksNote("warn", "زر Google Tasks محتاج إعداد من صاحب الصفحة، ولسه مش مفعّل. كل حاجة تانية في الصفحة شغالة عادي — تقدري تضيفي مواعيدك لـ Google Calendar من فوق.");
+      return Promise.resolve(false);
+    }
+    var tasks = goalTasks();
+    if(!tasks.length){ tasksNote("warn", "اكتبي أهدافك الأول، وبعدين اضغطي الزر تاني."); return Promise.resolve(false); }
+    tasksNote("info", "بنسجّل دخول Google… لو أول مرة، اختاري حسابك ووافقي على إذن Tasks.");
+    tasksBtnState(true);
+    return googleAccessToken().then(function(token){
+      tasksNote("info", "دخلنا — بنجهّز أهدافك في Tasks…");
+      var json = { "Content-Type": "application/json" };
+      return tasksFetch("https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100", {}, token)
+        .then(function(r){ if(!r.ok) throw new Error("Google Tasks رفض قراءة قوائمك (" + r.status + ")"); return r.json(); })
+        .then(function(data){
+          var found = (data.items || []).filter(function(l){ return l.title === GOOGLE.listName; })[0];
+          if(found) return found;
+          return tasksFetch("https://tasks.googleapis.com/tasks/v1/users/@me/lists", {
+            method:"POST", headers: json, body: JSON.stringify({ title: GOOGLE.listName })
+          }, token).then(function(r){ if(!r.ok) throw new Error("ما قدرناش نعمل قائمة «" + GOOGLE.listName + "» في Tasks (" + r.status + ")"); return r.json(); });
+        })
+        .then(function(list){
+          var done = 0, firstErr = null;
+          var chain = Promise.resolve();
+          tasks.forEach(function(task){
+            chain = chain.then(function(){
+              return tasksFetch("https://tasks.googleapis.com/tasks/v1/lists/" + encodeURIComponent(list.id) + "/tasks", {
+                method:"POST", headers: json, body: JSON.stringify(task)
+              }, token).then(function(r){
+                if(r.ok) done++;
+                else if(!firstErr) firstErr = r.status;
+              }).catch(function(e){ if(!firstErr) firstErr = (e && e.message) || "شبكة"; });
+            });
+          });
+          return chain.then(function(){ return { done: done, total: tasks.length, list: list.title, firstErr: firstErr }; });
+        });
+    }).then(function(res){
+      if(res.done === res.total){
+        tasksNote("info", "اتضاف " + res.done + " هدف في قائمة «" + res.list + "» في Google Tasks، وكل هدف بموعده. افتحي تطبيق Tasks وحتلاقيهم.");
+        toast("أهدافك بقت تاسكات في Google Tasks ✅");
+      } else if(res.done === 0){
+        tasksNote("bad", "ما اتضافش ولا هدف (" + res.firstErr + "). اضغطي الزر تاني، ولو اتكرر جرّبي تسجّلي خروج ودخول من حساب Google في المتصفح.");
+      } else {
+        tasksNote("warn", "اتضاف " + res.done + " من " + res.total + " هدف (" + res.firstErr + " في الباقي). اضغطي الزر تاني للباقي.");
+      }
+      return true;
+    }).catch(function(err){
+      var msg = (err && err.message) || String(err);
+      if(/Failed to fetch|NetworkError|load failed/i.test(msg)){
+        msg = "ما قدرناش نوصل لـ Google — تأكدي من الإنترنت وجرّبي تاني.";
+      }
+      tasksNote("bad", msg);
+      return false;
+    }).then(function(v){ tasksBtnState(false); return v; });
+  }
+
+  /* ---------- 4) ربط أزرار التقويم ---------- */
+  document.getElementById("cal-ics").addEventListener("click", function(){
+    download(planBase() + ".ics", buildICS(planEvents()), "text/calendar;charset=utf-8");
+    toast("نزل تقويمك — افتحيه وحيتضاف لتقويم تلفونك 🌸");
+  });
+  document.getElementById("cal-drive").addEventListener("click", function(){
+    var icsText = buildICS(planEvents());
+    var file = new File([icsText], planBase() + ".ics", { type:"text/calendar" });
+    if(navigator.canShare && navigator.canShare({ files:[file] })){
+      navigator.share({ files:[file], title:"تقويم خطتي 2027", text:"تقويم خطتي 2027 🌸" })
+        .then(function(){ toast("اختاري Drive من قائمة المشاركة ☁️"); })
+        .catch(function(){});
+      return;
+    }
+    download(planBase() + ".ics", icsText, "text/calendar;charset=utf-8");
+    download(planBase() + ".json", JSON.stringify(collect(), null, 2), "application/json");
+    driveNote("info", "نزلنا ملفين: التقويم ونسخة خطتك. على تلفونك: افتحي Drive › + › رفع، واختاريهم من التنزيلات.");
+    toast("نزّلنا التقويم ونسخة خطتك — ارفعيهم في درايفك ☁️");
+  });
+  var tasksBtn = document.getElementById("cal-tasks");
+  if(tasksBtn){
+    tasksBtn.addEventListener("pointerdown", function(){ loadGoogleScript().catch(function(){}); }, { passive:true });
+    tasksBtn.addEventListener("click", function(){
+      if(tasksBtn.disabled) return;
+      if(GOOGLE.clientId){ tasksNote("info", "بنسجّل دخول Google… لو أول مرة، اختاري حسابك ووافقي على إذن Tasks."); }
+      pushGoalsToTasks();
+    });
+  }
+  ["cal-time"].forEach(function(id){
+    var box = document.getElementById(id);
+    if(box) box.addEventListener("change", renderCalendar);
+  });
+
+  /* ---------- 5) التشغيل ---------- */
+  (function restoreLocal(){
+    var raw = null;
+    try{ raw = localStorage.getItem(LS_KEY); }catch(e){}
+    if(!raw){ setChip(); return; }
+    try{
+      var saved = JSON.parse(raw);
+      applying = true;
+      apply(saved);
+      lastLocalAt = new Date(Date.parse(saved.savedAt || 0) || Date.now());
+    }catch(e){
+      try{ localStorage.removeItem(LS_KEY); }catch(e2){}
+    } finally { applying = false; }
+    setChip();
+  })();
+  document.addEventListener("input", function(){ scheduleSave(); scheduleCalendar(); }, true);
+  document.addEventListener("change", function(){ scheduleSave(); scheduleCalendar(); }, true);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") saveLocalNow();
+  });
+  window.addEventListener("pagehide", function(){ saveLocalNow(); });
+  renderCalendar();
+
+  var canSW = ("serviceWorker" in navigator) &&
+    (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1");
+  if(canSW){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+
+  drawWheel(); updateStats();
+})();
+</script>
+</body>
+</html>
