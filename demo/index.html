@@ -163,6 +163,20 @@
   .dream-empty .big{font-size:2.2rem;display:block;margin-bottom:6px}
   .dream-empty.dragging{background:var(--rose-soft);color:var(--rose)}
   .dream-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .dreams-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .dream-tile{position:relative;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;touch-action:pan-y}
+  .dream-tile.dragging{opacity:.9;box-shadow:0 18px 40px rgba(74,29,92,.35);pointer-events:none;z-index:9;transition:none}
+  .dt-grip{display:flex;align-items:center;justify-content:center;height:30px;cursor:grab;color:var(--muted);background:var(--surface2);font-size:1rem;letter-spacing:2px;touch-action:none}
+  .dt-grip:active{cursor:grabbing}
+  .dt-photo{height:150px;background-size:cover;background-position:center;background-color:#2a1338;background-repeat:no-repeat;position:relative;display:flex;align-items:center;justify-content:center}
+  .dt-photo.empty{background:repeating-linear-gradient(45deg,var(--surface2),var(--surface2) 10px,transparent 10px,transparent 20px);color:var(--muted);font-size:.85rem;text-align:center;padding:8px}
+  .dt-photo .dt-area{position:absolute;inset-inline-start:8px;top:8px;background:rgba(20,8,26,.62);color:#fff;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px}
+  .dt-body{padding:10px;display:flex;flex-direction:column;gap:8px}
+  .dt-line{width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface);font-size:.9rem;min-height:46px;resize:none;overflow:hidden;line-height:1.45;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+  .dt-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .dt-actions .btn{flex:1;min-height:36px;font-size:.85rem;padding:6px 10px;border-radius:12px}
+  @media (min-width:720px){ .dreams-grid{grid-template-columns:repeat(4,1fr)} }
+
   .dream-card{
     margin:0;background:#fff;color:#2c1433;border-radius:6px;padding:10px 10px 12px;
     box-shadow:0 12px 26px rgba(74,29,92,.20);position:relative;
@@ -436,10 +450,25 @@
     </div>
   </section>
 
+  <!-- 4b: dreams dashboard -->
+  <section id="dreams">
+    <div class="sec-head">
+      <div class="step">5</div>
+      <div>
+        <h2>أحلامي 🎯</h2>
+        <p>لكل مجال في عجلتك حلم واحد: صورة وسطر. اسحبي المربع من المقبض اللي فوقه ترتّبيه زي ما تحبي — ترتيبك هو اللي بيمشي في كل حاجة، وفي صورة ملخصك كمان.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="dreams-grid" id="dreams-grid"></div>
+      <p class="dream-count" id="dreams-hint"></p>
+    </div>
+  </section>
+
   <!-- 5: quarter -->
   <section id="quarter">
     <div class="sec-head">
-      <div class="step">5</div>
+      <div class="step">6</div>
       <div>
         <h2>مخطط الربع السنوي — يناير إلى مارس</h2>
         <p>قسّمي أهدافك على الشهور الثلاثة: لكل شهر تركيز واحد وأولويات واضحة.</p>
@@ -451,7 +480,7 @@
   <!-- 6: follow-up -->
   <section id="follow">
     <div class="sec-head">
-      <div class="step">6</div>
+      <div class="step">7</div>
       <div>
         <h2>المتابعة الشهرية</h2>
         <p>آخر كل شهر ارجعي هنا: سجّلي تقدمك، احتفلي بإنجازك، وعدّلي خطوتك الجاية.</p>
@@ -464,7 +493,7 @@
   <!-- 7: calendar -->
   <section id="calendar">
     <div class="sec-head">
-      <div class="step">7</div>
+      <div class="step">8</div>
       <div>
         <h2>تقويمي وحسابي 🗓️</h2>
         <p>نزّلي تقويمك مرة واحدة: بداية السنة، مواعيد أهدافك، وتذكير آخر كل شهر — على تلفونك وفي Google Calendar. وما بتبعت شي عنك لأي حد.</p>
@@ -554,7 +583,7 @@
     input.addEventListener("input", function(){
       wheelValues[i] = parseInt(input.value,10);
       out.textContent = input.value;
-      drawWheel(); updateStats();
+      drawWheel(); updateStats(); reorderDreamsDom();
     });
     row.appendChild(label); row.appendChild(input);
     slidersBox.appendChild(row);
@@ -790,6 +819,178 @@
       cap.appendChild(meta);
       card.appendChild(cap);
       dreamGrid.appendChild(card);
+    });
+  }
+
+  /* ---------- 4b) أحلامي: مربع لكل مجال ---------- */
+  var dreamAreas = {};
+  var dreamOrder = [];
+  function boardPhotoFor(area){
+    return (dreamItems || []).filter(function(it){
+      return it && it.type === "photo" && it.src && it.area === area;
+    })[0] || null;
+  }
+  function areaTilePhoto(area){
+    var rec = dreamAreas[area];
+    if(rec && rec.photo) return rec.photo;
+    var b = boardPhotoFor(area);
+    return b ? b.src : "";
+  }
+  function areaTileLine(area){
+    var rec = dreamAreas[area];
+    if(rec && rec.line) return rec.line;
+    var b = boardPhotoFor(area);
+    return (b && b.caption) ? b.caption : "";
+  }
+  function dreamsOrdered(){
+    if(!dreamOrder.length){
+      return AREAS.slice().sort(function(a, b){
+        var ia = AREAS.indexOf(a), ib = AREAS.indexOf(b);
+        return (wheelValues[ia] - wheelValues[ib]) || (ia - ib);
+      });
+    }
+    var out = dreamOrder.filter(function(a){ return AREAS.indexOf(a) >= 0; });
+    AREAS.forEach(function(a){ if(out.indexOf(a) < 0) out.push(a); });
+    return out;
+  }
+  function reorderDreamsDom(){
+    var grid = document.getElementById("dreams-grid");
+    if(!grid || dreamOrder.length || !grid.children.length) return;
+    var order = dreamsOrdered();
+    var byArea = {};
+    Array.prototype.forEach.call(grid.children, function(t){ byArea[t.getAttribute("data-area")] = t; });
+    var changed = false;
+    order.forEach(function(a, i){ if(grid.children[i] !== byArea[a]) changed = true; });
+    if(!changed) return;
+    order.forEach(function(a){ if(byArea[a]) grid.appendChild(byArea[a]); });
+  }
+  function autosizeTile(ta){
+    if(!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = Math.min(132, Math.max(46, ta.scrollHeight)) + "px";
+  }
+  function renderDreams(){
+    var grid = document.getElementById("dreams-grid");
+    if(!grid) return;
+    grid.innerHTML = "";
+    var order = dreamsOrdered();
+    order.forEach(function(area){
+      var photo = areaTilePhoto(area), line = areaTileLine(area);
+      var tile = el("div","dream-tile");
+      tile.setAttribute("data-area", area);
+      var grip = el("div","dt-grip","⠿");
+      grip.setAttribute("aria-label","اسحبي المربع لترتيب أحلامك");
+      grip.title = "اسحبي للترتيب";
+      tile.appendChild(grip);
+      var ph = el("div","dt-photo" + (photo ? "" : " empty"));
+      if(photo){
+        ph.style.backgroundImage = "url(\"" + photo + "\")";
+        var probe = new Image();
+        probe.onload = function(){
+          var a = probe.naturalWidth / probe.naturalHeight;
+          var f = ph.clientWidth / ph.clientHeight;
+          if(f && Math.abs(a - f) / f > 0.2) ph.style.backgroundSize = "contain";
+        };
+        probe.src = photo;
+      }
+      else ph.appendChild(document.createTextNode("لسه فاضي — ضيفي صورة"));
+      ph.appendChild(el("span","dt-area", area));
+      tile.appendChild(ph);
+      var body = el("div","dt-body");
+      var input = document.createElement("textarea");
+      input.className = "dt-line"; input.rows = 2;
+      input.value = line; input.placeholder = "سطر عن حلمك…";
+      input.setAttribute("aria-label","حلمك في مجال " + area);
+      input.addEventListener("input", function(){
+        if(!dreamAreas[area]) dreamAreas[area] = { line:"", photo:"" };
+        dreamAreas[area].line = input.value;
+        autosizeTile(input);
+        scheduleSave();
+      });
+      body.appendChild(input);
+      autosizeTile(input);
+      var actions = el("div","dt-actions");
+      var pick = el("button","btn secondary dt-pick","📷 صورة");
+      pick.type = "button";
+      var file = document.createElement("input");
+      file.type = "file"; file.accept = "image/*"; file.hidden = true;
+      file.addEventListener("change", function(){
+        var f = file.files && file.files[0];
+        if(!f) return;
+        shrinkImage(f, function(src){
+          if(!src){ toast("ما قدرناش نقرا الصورة — جرّبي صورة تانية"); return; }
+          if(!dreamAreas[area]) dreamAreas[area] = { line:"", photo:"" };
+          dreamAreas[area].photo = src;
+          renderDreams(); scheduleSave();
+          toast("حلمك بقى في مكانه 🎯");
+        });
+      });
+      pick.addEventListener("click", function(){ file.click(); });
+      actions.appendChild(pick); actions.appendChild(file);
+      if(dreamAreas[area] && dreamAreas[area].photo){
+        var clr = el("button","btn danger small","مسح");
+        clr.type = "button";
+        clr.addEventListener("click", function(){
+          dreamAreas[area].photo = "";
+          renderDreams(); scheduleSave();
+        });
+        actions.appendChild(clr);
+      }
+      body.appendChild(actions);
+      tile.appendChild(body);
+      grid.appendChild(tile);
+    });
+    var hint = document.getElementById("dreams-hint");
+    if(hint){
+      var filled = order.filter(function(a){ return areaTilePhoto(a); }).length;
+      hint.textContent = filled + " من " + order.length + " مربعات فيها صورة — " +
+        (dreamOrder.length ? "الترتيب بتاعك" : "الترتيب حسب أضعف مجال عندك");
+    }
+    attachDreamsDrag(grid);
+  }
+  function attachDreamsDrag(grid){
+    if(grid.__dragReady) return;
+    grid.__dragReady = true;
+    var dragging = null, sx = 0, sy = 0;
+    function onMove(e){
+      if(!dragging) return;
+      dragging.style.transform = "translate(" + (e.clientX - sx) + "px," + (e.clientY - sy) + "px)";
+      var over = document.elementFromPoint(e.clientX, e.clientY);
+      var target = (over && over.closest) ? over.closest(".dream-tile") : null;
+      if(target && target !== dragging && target.parentNode === grid){
+        var r = target.getBoundingClientRect();
+        var after = e.clientX > (r.left + r.width / 2);
+        grid.insertBefore(dragging, after ? target.nextSibling : target);
+      }
+      e.preventDefault();
+    }
+    function onUp(){
+      if(!dragging) return;
+      dragging.style.transform = "";
+      dragging.classList.remove("dragging");
+      dragging = null;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      var order = Array.prototype.map.call(grid.children, function(t){ return t.getAttribute("data-area"); });
+      if(order.length === AREAS.length){
+        dreamOrder = order;
+        scheduleSave();
+        renderDreams();
+        toast("ترتيب أحلامك اتغيّر ✨");
+      }
+    }
+    grid.addEventListener("pointerdown", function(e){
+      var grip = (e.target && e.target.closest) ? e.target.closest(".dt-grip") : null;
+      if(!grip) return;
+      var tile = grip.closest(".dream-tile");
+      if(!tile) return;
+      dragging = tile; sx = e.clientX; sy = e.clientY;
+      tile.classList.add("dragging");
+      window.addEventListener("pointermove", onMove, { passive:false });
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+      e.preventDefault();
     });
   }
 
@@ -1058,7 +1259,7 @@
     }, obj);
   }
   function collect(){
-    var data = { app:"mtb-lbnt", version:2, savedAt:new Date().toISOString(), fields:{}, wheel:{}, goals:[], dreamBoard:dreamItems };
+    var data = { app:"mtb-lbnt", version:2, savedAt:new Date().toISOString(), fields:{}, wheel:{}, goals:[], dreamBoard:dreamItems, dreams:{ order:dreamOrder.slice(), areas:dreamAreas } };
     document.querySelectorAll("[data-field]").forEach(function(input){
       setPath(data.fields, input.getAttribute("data-field"), input.value);
     });
@@ -1097,7 +1298,20 @@
       return item && ((item.type === "photo" && typeof item.src === "string" && item.src.indexOf("data:image/") === 0) ||
                       (item.type === "text" && typeof item.text === "string"));
     }).slice(0, DREAM_MAX);
+    dreamOrder = (data.dreams && Array.isArray(data.dreams.order))
+      ? data.dreams.order.filter(function(a){ return AREAS.indexOf(a) >= 0; }) : [];
+    dreamAreas = {};
+    if(data.dreams && data.dreams.areas && typeof data.dreams.areas === "object"){
+      Object.keys(data.dreams.areas).forEach(function(a){
+        if(AREAS.indexOf(a) < 0) return;
+        var rec = data.dreams.areas[a] || {};
+        var line = typeof rec.line === "string" ? rec.line : "";
+        var photo = (typeof rec.photo === "string" && rec.photo.indexOf("data:image/") === 0) ? rec.photo : "";
+        if(line || photo) dreamAreas[a] = { line: line, photo: photo };
+      });
+    }
     renderDreamBoard();
+    renderDreams();
     goalsList.innerHTML = "";
     var goals = (Array.isArray(data.goals) && data.goals.length) ? data.goals : [{}];
     goals.forEach(function(g){ makeGoal(g); });
@@ -1185,6 +1399,23 @@
     if(cur) lines.push(cur);
     return lines;
   }
+  function clampLast(ctx, lines, maxW, maxLines){
+    var out = lines.slice(0, maxLines);
+    var words = out[maxLines - 1].split(" ").filter(Boolean);
+    while(words.length && ctx.measureText(words.join(" ") + "…").width > maxW) words.pop();
+    var last = words.length ? words.join(" ") : out[maxLines - 1].slice(0, 8);
+    out[maxLines - 1] = last + "…";
+    return out;
+  }
+  function captionFit(ctx, text, maxW, sizes, maxLines){
+    for(var i = 0; i < sizes.length; i++){
+      ctx.font = "500 " + sizes[i] + "px " + ctx.__fam;
+      var all = wrapText(ctx, text, maxW);
+      if(all.length <= maxLines) return { lines: all, size: sizes[i] };
+      if(i === sizes.length - 1) return { lines: clampLast(ctx, all, maxW, maxLines), size: sizes[i] };
+    }
+    return { lines: [], size: sizes[0] };
+  }
   function fitLine(ctx, text, maxW){
     var t = String(text);
     if(ctx.measureText(t).width <= maxW) return t;
@@ -1201,11 +1432,21 @@
     ctx.closePath();
   }
   function drawCover(ctx, im, x, y, w, h, r){
+    var ia = im.naturalWidth / im.naturalHeight, fa = w / h;
     ctx.save();
     rrect(ctx, x, y, w, h, r); ctx.clip();
-    var s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
-    var dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-    ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    if(Math.abs(ia - fa) / fa <= 0.2){
+      var s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+      var dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+      ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    } else {
+      var sc = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+      if("filter" in ctx) ctx.filter = "blur(18px) brightness(.72)";
+      ctx.drawImage(im, x + (w - im.naturalWidth*sc) / 2, y + (h - im.naturalHeight*sc) / 2, im.naturalWidth*sc, im.naturalHeight*sc);
+      if("filter" in ctx) ctx.filter = "none";
+      var sf = Math.min(w / im.naturalWidth, h / im.naturalHeight);
+      ctx.drawImage(im, x + (w - im.naturalWidth*sf) / 2, y + (h - im.naturalHeight*sf) / 2, im.naturalWidth*sf, im.naturalHeight*sf);
+    }
     ctx.restore();
     ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 2;
     rrect(ctx, x, y, w, h, r); ctx.stroke();
@@ -1227,6 +1468,7 @@
     cv.width = W; cv.height = H;
     var c = cv.getContext("2d");
     var FAM = '"Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
+    c.__fam = FAM;
     function setFont(w, size){ c.font = w + " " + size + "px " + FAM; }
     if("direction" in c) c.direction = "rtl";
 
@@ -1250,7 +1492,7 @@
     c.fillText(fitLine(c, name, W - 2*M), W - M, 252);
     if(word){ setFont(600, 40); c.fillStyle = "#ffd9e6"; c.fillText(fitLine(c, "كلمة عامي: " + word, W - 2*M), W - M, 322); }
 
-    var cx = W/2, cy = hasPhotos ? 560 : 600, R = hasPhotos ? 160 : 192;
+    var cx = W/2, cy = hasPhotos ? 530 : 600, R = hasPhotos ? 140 : 192;
     c.strokeStyle = "rgba(255,255,255,.16)"; c.lineWidth = 2;
     [1, .75, .5, .25].forEach(function(k){ c.beginPath(); c.arc(cx, cy, R*k, 0, Math.PI*2); c.stroke(); });
     for(var i=0;i<AREAS.length;i++){
@@ -1288,7 +1530,7 @@
     y += 56;
 
     var barW = W - 2*M - 110;
-    var rowH = hasPhotos ? (goals.length >= 3 ? 128 : 150) : (goals.length >= 3 ? 152 : 210);
+    var rowH = hasPhotos ? 132 : (goals.length >= 3 ? 152 : 210);
     goals.forEach(function(g, gi){
       var top = y + gi*rowH;
       c.textAlign = "right"; setFont(700, 40); c.fillStyle = "#ffffff";
@@ -1313,20 +1555,30 @@
 
     if(hasPhotos){
       var gap = 18;
-      var tileW = (W - 2*M - gap*(photos.length-1)) / photos.length;
-      var tileH = 190;
+      var n = photos.length;
+      var tileW, tileH;
+      if(n >= 3){ tileW = (W - 2*M - gap*2) / 3; tileH = 190; }
+      else { tileW = 300; tileH = (goals.length >= 3 ? 240 : 300); }
+      var groupW = tileW*n + gap*(n-1);
+      var x0 = (W - groupW) / 2;
       var bandTop = y + 20;
       c.textAlign = "right"; setFont(600, 30); c.fillStyle = "rgba(255,255,255,.62)";
       c.fillText("من لوحة أحلامي", W - M, bandTop - 10);
+      var capMax = 0;
       photos.forEach(function(ph, i){
-        var tx = W - M - tileW - i*(tileW + gap);
+        var tx = W - x0 - tileW - i*(tileW + gap);
         drawCover(c, ph.im, tx, bandTop, tileW, tileH, 18);
         if(ph.caption){
-          c.textAlign = "center"; setFont(500, 26); c.fillStyle = "rgba(255,255,255,.75)";
-          c.fillText(fitLine(c, ph.caption, tileW - 8), tx + tileW/2, bandTop + tileH + 30);
+          var fit = captionFit(c, ph.caption, tileW - 10, [26, 22], 2);
+          c.textAlign = "center"; setFont(500, fit.size); c.fillStyle = "rgba(255,255,255,.78)";
+          var lh = fit.size + 6;
+          fit.lines.forEach(function(ln, k){
+            c.fillText(ln, tx + tileW/2, bandTop + tileH + 30 + k*lh);
+          });
+          capMax = Math.max(capMax, 30 + (fit.lines.length - 1)*lh);
         }
       });
-      y = bandTop + tileH + 40;
+      y = bandTop + tileH + Math.max(capMax, 30) + 18;
     }
 
     var rev = (f.reviewProud || f.reviewLessons || f.reviewGrateful || "").trim();
@@ -1351,9 +1603,9 @@
     return cv;
   }
   function drawPlanCard(){
-    var board = (collect().dreamBoard || []).filter(function(it){
-      return it && it.type === "photo" && it.src;
-    }).slice(0, 3);
+    var board = dreamsOrdered().map(function(a){
+      return { src: areaTilePhoto(a), caption: (areaTileLine(a) || "").trim() };
+    }).filter(function(it){ return it.src; }).slice(0, 3);
     if(!board.length) return Promise.resolve(paintCard([]));
     return Promise.all(board.map(function(it){ return loadCardPhoto(it.src); })).then(function(imgs){
       var photos = [];
@@ -1868,6 +2120,7 @@
   });
   window.addEventListener("pagehide", function(){ saveLocalNow(); });
   renderCalendar();
+  renderDreams();
 
   var canSW = ("serviceWorker" in navigator) &&
     (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1");
