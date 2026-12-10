@@ -31,7 +31,8 @@
     }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:auto}
+  input,textarea,select{scroll-margin-top:86px;scroll-margin-bottom:150px}
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
   body{
     margin:0; background:var(--bg); color:var(--ink);
@@ -133,7 +134,7 @@
     width:34px;height:34px;border-radius:50%;background:var(--gold-soft);color:var(--gold);
     display:grid;place-items:center;font-weight:900;flex:0 0 auto;
   }
-  .goal-top .gtitle{font-weight:900;color:var(--plum)}
+  .goal-top .gtitle{font-weight:900;color:var(--plum);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .goal-top button{margin-inline-start:auto}
   .smart-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
   .smart-legend span{background:var(--teal-soft);color:var(--teal);border-radius:999px;padding:4px 12px;font-size:.88rem;font-weight:800}
@@ -529,9 +530,11 @@
         <button type="button" class="btn teal" id="import-btn">استيراد خطتي</button>
         <input type="file" id="import-file" accept=".json,application/json" hidden>
         <button type="button" class="btn secondary" id="download-image">ملخصي كصورة 🖼️</button>
+        <button type="button" class="btn secondary" id="share-wa">شارك على واتساب 💬</button>
         <button type="button" class="btn secondary" id="download-txt">تنزيل ملخص نصي</button>
         <button type="button" class="btn secondary" id="copy-summary">نسخ الملخص</button>
       </div>
+      <div class="notice" id="share-note" hidden></div>
     </div>
   </section>
 
@@ -670,7 +673,7 @@
     var remove = el("button","btn danger small","حذف");
     remove.type = "button";
     remove.addEventListener("click", function(){
-      box.remove(); renumberGoals(); updateStats();
+      box.remove(); renumberGoals(); updateStats(); scheduleCalendar();
     });
     top.appendChild(remove);
     box.appendChild(top);
@@ -757,6 +760,7 @@
   document.getElementById("add-goal").addEventListener("click", function(){
     var g = makeGoal();
     g.querySelector(".g-title").focus();
+    scheduleCalendar();
   });
   makeGoal(); makeGoal(); makeGoal();
 
@@ -856,6 +860,7 @@
   function reorderDreamsDom(){
     var grid = document.getElementById("dreams-grid");
     if(!grid || dreamOrder.length || !grid.children.length) return;
+    if(grid.contains(document.activeElement)) return;
     var order = dreamsOrdered();
     var byArea = {};
     Array.prototype.forEach.call(grid.children, function(t){ byArea[t.getAttribute("data-area")] = t; });
@@ -866,12 +871,15 @@
   }
   function autosizeTile(ta){
     if(!ta) return;
-    ta.style.height = "auto";
-    ta.style.height = Math.min(132, Math.max(46, ta.scrollHeight)) + "px";
+    /* من غير ما نحطها auto: الطول بيتقاس من المحتوى نفسه، فمفيش اهتزاز تحت المؤشر */
+    var need = Math.min(132, Math.max(46, ta.scrollHeight + 2));
+    var cur = parseFloat(ta.style.height) || 0;
+    if(Math.abs(need - cur) >= 1) ta.style.height = need + "px";
   }
   function renderDreams(){
     var grid = document.getElementById("dreams-grid");
     if(!grid) return;
+    var guard = scrollGuard(grid);
     grid.innerHTML = "";
     var order = dreamsOrdered();
     order.forEach(function(area){
@@ -906,6 +914,10 @@
         dreamAreas[area].line = input.value;
         autosizeTile(input);
         scheduleSave();
+      });
+      input.addEventListener("blur", function(){
+        input.style.height = "";
+        autosizeTile(input);
       });
       body.appendChild(input);
       autosizeTile(input);
@@ -947,6 +959,7 @@
         (dreamOrder.length ? "الترتيب بتاعك" : "الترتيب حسب أضعف مجال عندك");
     }
     attachDreamsDrag(grid);
+    guard.restore();
   }
   function attachDreamsDrag(grid){
     if(grid.__dragReady) return;
@@ -1630,6 +1643,105 @@
     }).catch(function(){ toast("ما قدرناش نجهّز الصورة — جرّبي تاني"); });
   });
 
+  /* ---------- زر واتساب ----------
+     لو عايزين نشيله: امسحي زر #share-wa من فوق، و<div id="share-note">،
+     والبلوك ده كله من "زر واتساب" لحد "نهاية زر واتساب". مفيش حاجة تانية بتعتمد عليه. */
+  function shareNote(kind, text, href, hrefText){
+    var box = document.getElementById("share-note");
+    if(!box) return;
+    while(box.firstChild) box.removeChild(box.firstChild);
+    if(!kind){ box.hidden = true; return; }
+    box.hidden = false;
+    box.className = "notice " + kind;
+    box.appendChild(document.createTextNode(text));
+    if(href){
+      var a = document.createElement("a");
+      a.href = href; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = hrefText || "افتحي واتساب";
+      a.style.cssText = "display:inline-block;margin-inline-start:8px;font-weight:900;text-decoration:underline";
+      box.appendChild(a);
+    }
+  }
+  function shareShort(){
+    var f = collect().fields, goals = 0;
+    Array.prototype.forEach.call(document.querySelectorAll(".goal .g-title"), function(i){
+      if(i.value.trim()) goals++;
+    });
+    var lines = ["🌸 خطتي الشخصية لعام 2027" + (f.name ? " — " + f.name : "")];
+    if(f.word) lines.push("كلمة العام: " + f.word);
+    if(goals) lines.push(goals + (goals === 1 ? " هدف" : " أهداف") + " مرتبة في " + AREAS.length + " مجالات");
+    lines.push("خطة السنة كلها في صورة واحدة 🖼️");
+    return lines.join("\n");
+  }
+  function shareImageFile(){
+    return new Promise(function(resolve){
+      drawPlanCard().then(function(cv){
+        if(!cv || !cv.toBlob){ resolve(null); return; }
+        try{
+          cv.toBlob(function(b){
+            if(!b){ resolve(null); return; }
+            try{ resolve(new File([b], fileBase() + "-ملخص.png", { type:"image/png" })); }
+            catch(e){ resolve(null); }
+          }, "image/png");
+        }catch(e){ resolve(null); }
+      }).catch(function(){ resolve(null); });
+    });
+  }
+  function waMeUrl(text){ return "https://wa.me/?text=" + encodeURIComponent(text); }
+  function saveFileToDevice(file){
+    try{
+      var url = URL.createObjectURL(file);
+      var a = document.createElement("a");
+      a.href = url; a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+      return true;
+    }catch(e){ return false; }
+  }
+  function shareFallback(text, file){
+    var url = waMeUrl(text);
+    var win = null;
+    try{ win = window.open(url, "_blank"); }catch(e){}
+    if(!win){
+      shareNote("info", "المتصفح منع فتح واتساب لوحده — دوسي الرابط:", url, "واتساب");
+      return;
+    }
+    if(file && saveFileToDevice(file)){
+      shareNote("info", "واتساب هنا بياخد الكلام بس — نزّلنا صورتك كمان، ارفقيها في نفس الشات 🖼️");
+    } else {
+      shareNote("info", "فتحنا واتساب بالكلام — اختاري الشات وابعتيه 💬");
+    }
+  }
+  var shareBtn = document.getElementById("share-wa");
+  if(shareBtn){
+    shareBtn.addEventListener("click", function(){
+      var btn = this;
+      if(btn.disabled) return;
+      btn.disabled = true;
+      shareNote(null);
+      var full = summaryText();
+      var text = full.length <= 600 ? full : shareShort();
+      shareImageFile().then(function(file){
+        var canFiles = !!(file && navigator.canShare && navigator.canShare({ files:[file] }));
+        if(navigator.share){
+          var data = { title: "خطتي 2027", text: text };
+          if(canFiles) data.files = [file];
+          return navigator.share(data).then(function(){
+            shareNote("good", "اتفتحت قائمة المشاركة — اختاري واتساب 💬");
+          }, function(err){
+            /* لغت المشاركة بنفسها: مش خطأ، بنسكت */
+            if(err && (err.name === "AbortError" || /abort|cancel/i.test(String(err.message || "")))) return;
+            shareFallback(text, file);
+          });
+        }
+        shareFallback(text, file);
+      }).catch(function(){
+        shareNote("bad", "ما قدرناش نجهّز المشاركة — جرّبي تاني، أو استخدمي «نسخ الملخص»");
+      }).then(function(){ btn.disabled = false; });
+    });
+  }
+  /* ---------- نهاية زر واتساب ---------- */
+
   document.getElementById("download-json").addEventListener("click", function(){
     download(fileBase() + ".json", JSON.stringify(collect(), null, 2), "application/json");
     toast("نزل ملف خطتك ✅ احفظيه عندك للمتابعة");
@@ -1712,6 +1824,51 @@
     txt.textContent = lastLocalAt
       ? "محفوظ على جهازك · " + timeLabel(lastLocalAt)
       : "الحفظ التلقائي شغّال";
+  }
+
+  /* ---------- 1b) حارس التمرير والتركيز ---------- */
+  /* أي إعادة رسم لازم ترجّع مكان الصفحة والمؤشر زي ما كانوا */
+  function scrollGuard(scope){
+    var x = window.scrollX || window.pageXOffset || 0;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var ae = document.activeElement;
+    var snap = null;
+    if(ae && ae !== document.body && scope && scope.contains && scope.contains(ae)){
+      var tile = ae.closest ? ae.closest(".dream-tile") : null;
+      snap = {
+        el: ae,
+        area: tile ? tile.getAttribute("data-area") : null,
+        start: (typeof ae.selectionStart === "number") ? ae.selectionStart : null,
+        end: (typeof ae.selectionEnd === "number") ? ae.selectionEnd : null
+      };
+    }
+    return { restore: function(){
+      var target = null;
+      if(snap){
+        if(snap.area){
+          var tiles = document.querySelectorAll("#dreams-grid .dream-tile");
+          for(var i=0;i<tiles.length;i++){
+            if(tiles[i].getAttribute("data-area") === snap.area){
+              target = tiles[i].querySelector(".dt-line");
+              break;
+            }
+          }
+        }
+        if(!target && document.contains(snap.el)) target = snap.el;
+        if(target && document.activeElement !== target){
+          try{
+            target.focus({ preventScroll:true });
+            if(snap.start != null && target.setSelectionRange) target.setSelectionRange(snap.start, snap.end);
+          }catch(e){}
+        }
+      }
+      var nx = window.scrollX || window.pageXOffset || 0;
+      var ny = window.scrollY || window.pageYOffset || 0;
+      if(Math.abs(nx - x) > 1 || Math.abs(ny - y) > 1){
+        try{ window.scrollTo({ left:x, top:y, behavior:"instant" }); }
+        catch(e){ window.scrollTo(x, y); }
+      }
+    }};
   }
 
   /* ---------- 2) الحفظ على جهازها ---------- */
@@ -1896,6 +2053,7 @@
     var box = document.getElementById("cal-events");
     var summary = document.getElementById("cal-summary");
     if(!box || !summary) return;
+    var guard = scrollGuard(box);
     var evts = planEvents();
     var goals = evts.filter(function(e){ return e.kind === "goal"; }).length;
     summary.textContent = "بداية السنة + " + goals + " موعد هدف + 12 تذكير شهري · وقت التذكير " + reminderTime();
@@ -1911,10 +2069,22 @@
       months.forEach(function(e){ det.appendChild(evtRow(e)); });
       box.appendChild(det);
     }
+    calSig = calSignature();
+    guard.restore();
   }
-  var calTimer = null;
+  var calTimer = null, calSig = null;
+  function calSignature(){
+    var parts = [reminderTime()];
+    var fs = document.querySelectorAll("[data-field], .goal .g-title, .goal .g-area, .goal .g-measure, .goal .g-deadline, .goal .g-why, .goal .g-step, .goal .g-progress");
+    Array.prototype.forEach.call(fs, function(el){ parts.push(el.value || ""); });
+    return parts.join("\u0001");
+  }
   function scheduleCalendar(){
     if(!document.getElementById("cal-events")) return;
+    /* مش بنعيد بناء التقويم مع كل حرف — بس لما حاجة فيه تتغير فعلاً */
+    var sig = calSignature();
+    if(sig === calSig) return;
+    calSig = sig;
     clearTimeout(calTimer);
     calTimer = setTimeout(renderCalendar, 250);
   }
